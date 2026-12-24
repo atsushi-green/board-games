@@ -97,7 +97,7 @@
       else if (safest === 0 && first(`place${me}`)) hud.say(me, dish, '白い所は 絶対に安全', '赤い所は 返るかも');
       else if (safest > 0 && first(`danger${me}`)) hud.say(me, dish, '安全な所がない！', 'ふちをはじくと 返せる');
       else hud.say(me, dish, losing ? '返すと、負け！' : `返すと 相手に${stakes.flip}点`, `事故なら 相手に${stakes.accident}点`);
-      hud.say(rival, '相手の番', `返したら ＋${stakes.flip}点`, `事故なら ＋${stakes.accident}点`);
+      hud.say(rival, '相手の番', `返したら +${stakes.flip}点`, `事故なら +${stakes.accident}点`);
 
       let answer;
       if (minds[me]) answer = await botServes(me);
@@ -202,7 +202,7 @@
       sounds.spinDown();
       await clock.wait(500);
       hud.caption(`${players[winner].name}に ${points}点`, how === 'flip' ? `お皿 ${plates}枚` : `お皿 ${plates}枚 ×${points / plates}（事故）`, 'points');
-      hud.pop(winner, `＋${points}`);
+      hud.pop(winner, `+${points}`);
       await hud.countUp(winner, game.score[winner], clock, sounds.point);
       await clock.wait(TEMPO.aftermath);
       hud.clearCaption();

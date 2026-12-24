@@ -2,6 +2,7 @@
 //
 // 何をつかめるかは、そのつど ask に渡す begin が決める。決断はいつも「はなす」ときに起きるので、
 // OS に入力を打ち切られても（pointercancel）、つかんだ物が元に戻るだけで、勝手に置かれることはない。
+// 料理が届ききる前に触れた指も覚えておき、置いたまま待っていれば、受けつけた瞬間につかめる。
 (function (Gaeshi) {
   'use strict';
 
@@ -11,6 +12,7 @@
     let enabled = true;
     let waiting = null; // { begin, resolve }
     let held = null; // { id, grab, trail }
+    let early = null; // 受けつける前に触れて、まだはなしていない指の、いちばん新しいイベント
 
     function track({ clientX: x, clientY: y, timeStamp: at }) {
       held.trail.push({ x, y, at });
@@ -19,14 +21,19 @@
 
     /** はなしたときの速さ（px/秒） */
     function speed(trail) {
-      const [first, last] = [trail[0], trail.at(-1)];
+      const [first, last] = [trail[0], trail[trail.length - 1]];
       const time = Math.max(16, last.at - first.at) / 1000;
       return { x: (last.x - first.x) / time, y: (last.y - first.y) / time };
     }
 
     function onDown(event) {
-      if (!enabled || held || !waiting || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      if (!enabled || (event.pointerType === 'mouse' && event.button !== 0)) return;
       if (event.target.closest?.('button, input, a, [data-ui]')) return;
+      if (waiting && !held) take(event);
+      else early = event;
+    }
+
+    function take(event) {
       const grab = waiting.begin(event.clientX, event.clientY, event.pointerType !== 'mouse');
       if (!grab) return;
       held = { id: event.pointerId, grab, trail: [] };
@@ -34,12 +41,14 @@
     }
 
     function onMove(event) {
+      if (early?.pointerId === event.pointerId) early = event;
       if (held?.id !== event.pointerId) return;
       track(event);
       held.grab.move(event.clientX, event.clientY);
     }
 
     function onUp(event) {
+      if (early?.pointerId === event.pointerId) early = null;
       if (held?.id !== event.pointerId) return;
       const { grab, trail } = held;
       if (event.type === 'pointercancel') {
@@ -83,15 +92,22 @@
        * begin(x, y, touch) が { move, end, cancel } を返したら、つかんだことになる（touch は指やペンのとき true）。
        * end(x, y, 速さ) が値を返したら、それを答えにして終わる。undefined なら、もう一度つかめる。
        */
-      ask: (begin) => new Promise((resolve) => { waiting = { begin, resolve }; }),
+      ask: (begin) => new Promise((resolve) => {
+        waiting = { begin, resolve };
+        const finger = early;
+        early = null;
+        if (finger) take(finger);
+      }),
       get busy() { return held !== null; },
       setEnabled(value) {
         enabled = value;
-        if (!value) cancel();
+        if (value) return;
+        early = null;
+        cancel();
       },
       dispose() {
         for (const [target, type, handler, options] of bindings) target.removeEventListener(type, handler, options);
-        waiting = held = null;
+        waiting = held = early = null;
       },
     };
   }

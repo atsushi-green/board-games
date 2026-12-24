@@ -233,19 +233,23 @@
     }
   }
 
-  function board(ctx, x, y, w, h, fill, edge) {
-    ctx.fillStyle = 'rgba(43,26,16,.3)';
-    ctx.beginPath();
-    ctx.roundRect(x + 3, y + 5, w, h, 10);
-    ctx.fill();
-    ctx.fillStyle = edge;
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 10);
-    ctx.fill();
+  /** 角丸の四角（iPadOS 15 には ctx.roundRect がないので自前で描く） */
+  function slab(ctx, x, y, w, h, r, fill) {
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.roundRect(x + 5, y + 5, w - 10, h - 10, 6);
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
     ctx.fill();
+  }
+
+  /** お盆やお膳。edge はふちの色 */
+  function board(ctx, x, y, w, h, fill, edge) {
+    slab(ctx, x + 3, y + 5, w, h, 10, 'rgba(43,26,16,.3)');
+    slab(ctx, x, y, w, h, 10, edge);
+    slab(ctx, x + 5, y + 5, w - 10, h - 10, 6, fill);
   }
 
   function dots(ctx, x, y, count) {

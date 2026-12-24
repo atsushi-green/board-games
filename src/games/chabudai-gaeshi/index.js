@@ -45,7 +45,7 @@
     const floor = element('canvas', 'cg-full', root);
     const seats = element('div', 'cg-layer', root);
     const tray = element('div', 'cg-tray', root);
-    const middle = element('div', 'cg-full', root);
+    const middle = element('div', 'cg-full cg-middle', root);
     const dishes = element('canvas', 'cg-full', root);
     const front = element('div', 'cg-layer', root);
 

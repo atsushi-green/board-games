@@ -60,7 +60,7 @@
     const middle = ([ax, ay], [bx, by]) => [(ax + bx) / 2, (ay + by) / 2];
     ctx.fillStyle = fill;
     ctx.beginPath();
-    ctx.moveTo(...middle(points.at(-1), points[0]));
+    ctx.moveTo(...middle(points[points.length - 1], points[0]));
     points.forEach((p, i) => ctx.quadraticCurveTo(...p, ...middle(p, points[(i + 1) % points.length])));
     ctx.closePath();
     ctx.fill();
@@ -686,7 +686,7 @@
         }
       }
 
-      const rim = art.wall.at(-1)[0];
+      const rim = topOf(art);
       const slabs = [...art.wall, [rim, 1, art.face], ...(art.heap ?? [])];
       if (up >= 0) slabs.forEach(slab);
       else {
@@ -713,8 +713,11 @@
     };
   }
 
+  /** 器のふちの高さ（器の半径を 1 とする） */
+  function topOf({ wall }) { return wall[wall.length - 1][0]; }
+
   /** 器の高さ（ちゃぶ台の半径を 1 とする） */
-  const heightOf = (kind) => ART[kind].wall.at(-1)[0] * DISHES[kind].size;
+  const heightOf = (kind) => topOf(ART[kind]) * DISHES[kind].size;
 
   Gaeshi.dishes = { createDishes, heightOf, bitsOf: (kind) => ART[kind].bits, isHot: (kind) => Boolean(ART[kind].hot), disc, dice };
 })(globalThis.ChabudaiGaeshi = globalThis.ChabudaiGaeshi || {});

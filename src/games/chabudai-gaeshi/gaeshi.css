@@ -10,6 +10,7 @@
 .cg[data-meal="asa"] .cg-light::before, .cg[data-meal="ban"] .cg-light::after { opacity: 1; }
 
 /* ── ちゃぶ台。大きさ0の要素を中心に置き、部品を立体に重ねる ── */
+.cg-middle { transform: translateZ(0); } /* 平らな1枚にまとめる。こうしないと Safari では、返った台が手前の料理の絵に食いこむことがある */
 .cg-table { position: absolute; width: 0; height: 0; transform-style: preserve-3d; pointer-events: none; }
 .cg-table > * { position: absolute; left: 0; top: 0; border-radius: 50%; }
 .cg-edge { background: #4c2110; }

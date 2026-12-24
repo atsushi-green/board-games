@@ -137,11 +137,14 @@
       bit.resting = true;
     }
 
-    /** 台の表側にあって、裏返った台の下じきになっているか（カメラから見えないか） */
+    /**
+     * 裏返った台の下じきになって、カメラから見えないか。台の表が見えている間は、いつも見えることにする。
+     * のっている料理はちょうど面の上にあるうえ、起きあがる台が料理を追いこすので、位置だけで決めると消えてしまう。
+     */
     function isBehind({ x, y, z }) {
       const [nx, ny, nz] = [table.turn[2], table.turn[5], table.turn[8]];
-      const side = (x - table.x) * nx + (y - table.y) * ny + (z - table.z) * nz;
-      return side > 0 !== nz > 0;
+      const above = (x - table.x) * nx + (y - table.y) * ny + (z - table.z) * nz; // 面からの高さ。表の側が正
+      return nz < 0 && above > 0;
     }
 
     return {

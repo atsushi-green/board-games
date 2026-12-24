@@ -37,7 +37,7 @@
     const tricks = {};
     for (const meal of history) {
       if (meal.by === me) continue;
-      const kind = meal.hand ?? meal.log.at(-1).kind;
+      const kind = meal.hand ?? meal.log[meal.log.length - 1].kind;
       tricks[kind] = (tricks[kind] ?? 0) + 1;
     }
     const [trick, tricked] = Object.entries(tricks).sort((a, b) => b[1] - a[1])[0] ?? [null, 0];

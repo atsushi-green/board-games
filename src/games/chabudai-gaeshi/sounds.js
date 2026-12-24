@@ -47,9 +47,9 @@
         drum(0.5);
         knock(5, 0.5);
       },
-      slide() { noise({ filter: 'bandpass', freq: 700, to: 1300, q: 1.2, gain: 0.1, attack: 0.06, hold: 0.1, release: 0.2 }); },
-      pick(kind) { clink(highOf(kind), 0.09); },
-      back() { noise({ filter: 'bandpass', freq: 900, to: 420, q: 1, gain: 0.12, attack: 0.02, release: 0.16 }); },
+      slide() { noise({ filter: 'bandpass', freq: 700, to: 1300, q: 1.2, gain: 0.17, attack: 0.06, hold: 0.1, release: 0.2 }); },
+      pick(kind) { clink(highOf(kind), 0.17); },
+      back() { noise({ filter: 'bandpass', freq: 900, to: 420, q: 1, gain: 0.34, attack: 0.02, release: 0.16 }); },
       give(kind) {
         const { weight } = DISHES[kind];
         noise({ filter: 'bandpass', freq: 520, to: 1100, q: 1, gain: 0.1, attack: 0.03, release: 0.14 });
@@ -65,7 +65,7 @@
       creak(pull) {
         if (clock.now - creaked < 90) return;
         creaked = clock.now;
-        tone({ freq: 120 + pull * 90, to: 100 + pull * 130, type: 'sawtooth', gain: 0.06 + pull * 0.05, attack: 0.02, release: 0.08 });
+        tone({ freq: 120 + pull * 90, to: 100 + pull * 130, type: 'sawtooth', gain: 0.12 + pull * 0.08, attack: 0.02, release: 0.08 });
       },
       /** ぐらぐら。だんだん速く、大きくなる */
       teeter(ms) {
@@ -110,7 +110,7 @@
           t += step;
         }
       },
-      point(n) { tone({ freq: 700 + Math.min(20, n) * 42, type: 'square', gain: 0.07, release: 0.06 }); },
+      point(n) { tone({ freq: 700 + Math.min(20, n) * 42, type: 'square', gain: 0.11, release: 0.06 }); },
       drumroll() { for (let i = 0; i < 22; i++) drum(0.14 + i * 0.014, i * 0.055); },
       fanfare() {
         [0, 2, 3, 5].forEach((n, i) => pluck(YO[n] * 1, 0.22, i * 0.13));
