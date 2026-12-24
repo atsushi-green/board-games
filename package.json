@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node tools/serve.mjs",
     "test": "node --test",
-    "simulate": "node tools/simulate-diver.mjs"
+    "simulate": "node tools/simulate-diver.mjs",
+    "simulate:chabudai-gaeshi": "node tools/simulate-chabudai-gaeshi.mjs"
   }
 }
