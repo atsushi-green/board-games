@@ -1,8 +1,8 @@
 // おしくらペンギンのバランス検証。CPU 同士で遊ばせて、落ちた数・点数・長さと、作戦ごとの強さを見る。
 // config.js の数字を変えたら回すこと。
 //
-//   npm run simulate:oshikura-penguin        … 既定（1分ほど）
-//   npm run simulate:oshikura-penguin -- 40  … 試合数を指定
+//   npm run simulate:oshikura-penguin             … 既定（1分ほど）
+//   npm run simulate:oshikura-penguin -- 60 人数  … 試合数と、見たい表（人数 か 作戦）を指定
 import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
 import '../src/games/oshikura-penguin/config.js';
@@ -11,7 +11,7 @@ import '../src/games/oshikura-penguin/rules.js';
 import '../src/games/oshikura-penguin/bot.js';
 
 const { rules, bot, ice } = globalThis.OshikuraPenguin;
-const TURN = 15; // 「せーの！」1回にかかる時間の見積もり（秒）。ねらい10秒＋すべる3秒＋割れる2秒
+const TURN = 19; // 「せーの！」1回にかかる時間の見積もり（秒）。ねらう9秒＋ふぶき4秒＋すべる4秒＋割れる2秒
 const FLOE = 11; // 氷の始まりと終わり（秒）
 
 const mean = (list) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
@@ -22,8 +22,10 @@ const STYLES = {
   ふつう: { change: {} },
   落としたがり: { change: { nerve: 1.8, fear: 0.6 } },
   こわがり: { change: { nerve: 0.6, fear: 1.7 } },
-  うそつき: { change: { liar: 1 } },
-  正直: { change: { liar: 0 } },
+  いつも正直: { change: { liar: 0, late: 0 } },
+  うそだけ: { change: { liar: 1, late: 0 } }, // 見せる矢印はうそ。ふぶきの間に考えなおしはしない
+  土壇場だけ: { change: { liar: 0, late: 1 } }, // 正直に見せておき、ふぶきの間にかならず考えなおす
+  うそと土壇場: { change: { liar: 1, late: 1 } },
   うたがい深い: { change: { trust: 0.05 } },
   動かない: { aim: () => rules.STAY },
   いつも全力: { aim: (s) => { const { x, y } = bot.decide(s.floe, s.me, s.shown, s.person, s.rng); const d = Math.hypot(x, y) || 1; return { x: x / d, y: y / d }; } },
@@ -43,10 +45,12 @@ export function playGame(styles, rng) {
       const nobody = people.map(() => null);
       const think = (me, shown) => bot.decide(floe, me, shown, people[me], rng);
       const honest = styles.map((name, i) => (STYLES[name].aim ? STYLES[name].aim({ floe, me: i, shown: nobody, person: people[i], rng }) : think(i, nobody)));
-      const lies = people.map((person) => rng() < person.liar);
-      const shown = honest.map((aim, i) => (lies[i] ? bot.decoy(aim, rng) : aim));
-      // 矢印が消えたあと、うそをついた人は、みんなの矢印を見てからほんとうのねらいを決める
-      const aims = honest.map((aim, i) => (lies[i] && !STYLES[styles[i]].aim ? think(i, shown) : aim));
+      // 進行役（flow.js）と同じ順に、見せる矢印とほんとうのねらいを決める
+      const moods = people.map((person, i) => (STYLES[styles[i]].aim ? {} : bot.mood(person, rng)));
+      const first = honest.map((aim, i) => (moods[i].lying ? bot.decoy(aim, rng) : aim));
+      const early = honest.map((aim, i) => (moods[i].again ? think(i, first) : aim));
+      const shown = early.map((aim, i) => (moods[i].lying ? first[i] : aim));
+      const aims = early.map((aim, i) => (moods[i].late ? think(i, shown) : aim));
       const slide = rules.createSlide(floe, aims);
       while (rules.step(slide, 1 / 90));
       const falls = [...rules.settle(game, slide), ...rules.breakIce(game)];
@@ -73,10 +77,13 @@ if (!isMainThread) {
     parentPort.postMessage({ id, styles, score: game.score, wins: winShare(game), left: game.history.map((h) => h.left), ...log });
   }
 } else {
-  const games = Number(process.argv[2]) || 48;
+  const games = Number(process.argv[2]) || 14;
+  const table = process.argv[3];
   const jobs = [];
-  for (const n of [2, 3, 4, 5, 6]) for (let i = 0; i < games; i++) jobs.push({ id: `n${n}`, styles: Array(n).fill('ふつう'), seed: jobs.length + 1 });
-  for (const style of Object.keys(STYLES).slice(1)) {
+  const counts = table === '作戦' ? [] : [2, 3, 4, 5, 6];
+  const rivals = table === '人数' ? [] : Object.keys(STYLES).slice(1);
+  for (const n of counts) for (let i = 0; i < games; i++) jobs.push({ id: `n${n}`, styles: Array(n).fill('ふつう'), seed: jobs.length + 1 });
+  for (const style of rivals) {
     for (let i = 0; i < games * 2; i++) {
       const styles = Array(4).fill('ふつう');
       styles[i % 4] = style;
@@ -89,8 +96,8 @@ if (!isMainThread) {
     const worker = new Worker(new URL(import.meta.url), { workerData: { jobs: jobs.filter((_job, i) => i % count === k) } });
     worker.on('message', (m) => results.push(m)).on('error', reject).on('exit', resolve);
   })));
-  console.log(`■ 人数ごと（${games}試合ずつ）`);
-  for (const n of [2, 3, 4, 5, 6]) {
+  if (counts.length > 0) console.log(`■ 人数ごと（${games}試合ずつ）`);
+  for (const n of counts) {
     const list = results.filter((r) => r.id === `n${n}`);
     const falls = list.flatMap((r) => r.falls);
     const scores = list.map((r) => r.score);
@@ -101,11 +108,11 @@ if (!isMainThread) {
       + ` | 点 平均${mean(scores.flat()).toFixed(1)} 優勝${mean(scores.map((s) => Math.max(...s))).toFixed(1)} 最下位${mean(scores.map((s) => Math.min(...s))).toFixed(1)}`
       + ` | 約${(mean(list.map((r) => r.seconds)) / 60).toFixed(1)}分 | 席ごとの勝率 ${seats.map(pct).join(' ')}`);
   }
-  console.log(`\n■ 作戦ごとの勝率（4人のうち1人だけがその作戦。${games * 2}試合ずつ、五分なら25%）`);
-  for (const style of Object.keys(STYLES).slice(1)) {
+  if (rivals.length > 0) console.log(`\n■ 作戦ごとの勝率（4人のうち1人だけがその作戦。${games * 2}試合ずつ、五分なら25%）`);
+  for (const style of rivals) {
     const list = results.filter((r) => r.id === style);
     const at = (r) => r.styles.indexOf(style);
     const win = mean(list.map((r) => r.wins[at(r)]));
-    console.log(`${style.padEnd(8, '　')} ${pct(win).padStart(4)} ±${(100 * Math.sqrt((win * (1 - win)) / list.length)).toFixed(0)}  点 ${mean(list.map((r) => r.score[at(r)])).toFixed(1)}（ほかの人 ${mean(list.map((r) => mean(r.score.filter((_, i) => i !== at(r))))).toFixed(1)}）`);
+    console.log(`${style.padEnd(7, '　')} ${pct(win).padStart(4)} ±${(100 * Math.sqrt((win * (1 - win)) / list.length)).toFixed(0)}  点 ${mean(list.map((r) => r.score[at(r)])).toFixed(1)}（ほかの人 ${mean(list.map((r) => mean(r.score.filter((_, i) => i !== at(r))))).toFixed(1)}）`);
   }
 }

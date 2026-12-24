@@ -11,7 +11,7 @@
   const TAU = Math.PI * 2;
   const SWIM = 7; // 泳ぐ速さ（毎秒）
   const TOUCH = 0.86; // 絵の大きさ。すべるときに伸びる分だけ、体より小さく描く
-  const SNOW = 110; // ふぶきの雪の数
+  const SNOW = 170; // ふぶきの雪の数
 
   // 氷の色。[表面, 表面のむら, ふち, 側面, 海の中, ひびの入った所, ひび]
   const ICE = {
@@ -21,6 +21,10 @@
   };
 
   const blend = (from, to, k) => from + (to - from) * k;
+  const scatter = (i, salt) => { // 番号から決まる、ばらばらな 0〜1 の数
+    const v = Math.sin((i + 1) * salt) * 43758.5453;
+    return v - Math.floor(v);
+  };
   const near = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)); // いちばん近い回り方の角度
   const layer = (width, height) => Object.assign(document.createElement('canvas'), { width: Math.ceil(width), height: Math.ceil(height) });
 
@@ -586,12 +590,12 @@
     function drawStorm() {
       if (storm < 0.02) return;
       const { width, height } = layout;
-      ctx.fillStyle = `rgba(222,238,250,${(0.36 * storm).toFixed(3)})`;
+      ctx.fillStyle = `rgba(116,154,192,${(0.52 * storm).toFixed(3)})`;
       ctx.fillRect(0, 0, width, height);
       ctx.lineCap = 'round';
       for (let i = 0; i < SNOW * storm; i++) {
         // 位置は番号と時刻だけから決まる。画面のはしに出たら、反対側から戻ってくる
-        const [a, b, c] = [(i * 0.6180339) % 1, (i * 0.7548776) % 1, (i * 0.5698402) % 1];
+        const [a, b, c] = [scatter(i, 12.9898), scatter(i, 78.233), scatter(i, 39.425)];
         const speed = 0.75 + b * 0.9;
         const x = (((a * 1.4 - now * speed) % 1.4) + 1.4) % 1.4 - 0.2;
         const y = (((c * 1.4 + now * speed * 0.42) % 1.4) + 1.4) % 1.4 - 0.2;
@@ -667,7 +671,7 @@
       if (!layout) return;
       now += dt;
       storm += (stormGoal - storm) * Math.min(1, dt * 7);
-      arrows += ((stormGoal ? 0 : 1) - arrows) * Math.min(1, dt * 12);
+      arrows += ((stormGoal || slide ? 0 : 1) - arrows) * Math.min(1, dt * 12);
       view.shake *= Math.exp(-dt * 7);
       const k = 1 - Math.exp(-dt * 3);
       half = { x: blend(half.x, halfGoal.x, k), y: blend(half.y, halfGoal.y, k), cx: blend(half.cx, halfGoal.cx, k), cy: blend(half.cy, halfGoal.cy, k) };

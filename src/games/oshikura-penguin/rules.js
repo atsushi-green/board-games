@@ -158,7 +158,7 @@
 
   /**
    * 少しだけ時間を進める。emit には、起きたことが順に届く
-   *   hit（ぶつかった） / fall（海に落ちた） / land（海から飛びのった） / miss（とどかなかった）
+   *   hit（ぶつかった） / fall（海に落ちた。飛びのる途中ではじかれたときも） / land（海から飛びのった）
    */
   function step(slide, dt, emit = null) {
     const { n, turn, ice, x, y, vx, vy, mode, owner, by, air } = slide;
@@ -220,11 +220,11 @@
           if (emit) emit({ type: 'land', i, x: x[i], y: y[i] });
         } else if (air[i] < 0) {
           mode[i] = SEA;
-          if (emit) emit({ type: 'miss', i, x: x[i], y: y[i] });
+          if (emit) emit({ type: 'fall', i, by: by[i], x: x[i], y: y[i] });
         }
       } else if (!solid) {
         mode[i] = SEA;
-        if (emit) emit({ type: 'fall', i, by: by[i], x: x[i], y: y[i], vx: vx[i], vy: vy[i] });
+        if (emit) emit({ type: 'fall', i, by: by[i], x: x[i], y: y[i] });
       }
     }
     slide.moving = moving && slide.time < SLIDE.limit;

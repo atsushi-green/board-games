@@ -4,7 +4,7 @@
 
 ## 守ること
 
-- **ES modules・ビルド・外部ライブラリを使わない。** `index.html` をダブルクリックしても（file://）動くことが条件。各ファイルは即時関数で包み、`globalThis.Chabudai`（共通）と、ゲームごとに1つのグローバル（`YokubariDiver`、`ShiranpuriOokami`、`ChabudaiGaeshi`）に公開する。読み込み順は `index.html` のとおり。
+- **ES modules・ビルド・外部ライブラリを使わない。** `index.html` をダブルクリックしても（file://）動くことが条件。各ファイルは即時関数で包み、`globalThis.Chabudai`（共通）と、ゲームごとに1つのグローバル（`YokubariDiver`、`ShiranpuriOokami`、`ChabudaiGaeshi`、`OshikuraPenguin`）に公開する。読み込み順は `index.html` のとおり。
 - **ルールと画面を分ける。** `rules.js` は DOM も乱数も直接触らない（乱数は引数）。状態は JSON にできる形に保つ（「つづきから」で保存するため）。
 - **ゲーム中の時間は `Chabudai.createClock()` を通す。** `setTimeout` や CSS だけの演出に進行を任せると、一時停止で止まらない。
 - **大事な決断は「指をはなす」側に置く。** iPadOS 26 以降は、4〜5本の指がほぼ同時に触れると入力がまとめて打ち切られる。詳しくは `src/table/touch.js` の冒頭。

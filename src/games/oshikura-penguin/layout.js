@@ -13,6 +13,7 @@
   const SHORE = 0.75; // 氷と席のあいだに見せておく海の幅（ペンギンの幅を1として）
   const SWELL = 1.06; // 氷のでこぼこの分のゆとり
   const MENU = 23; // メニューボタンの半径（px）
+  const HINT = 0.085; // ねらっている間の字幕の高さの半分（氷の短い方の幅を1として）
   const ROOMY = 8; // メニューボタンのまわりは、これだけ空いていれば十分（px）
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -47,14 +48,15 @@
     for (let i = -6; i <= 6; i++) {
       for (let j = -6; j <= 6; j++) {
         const [cx, cy] = [rect.x + rect.width * (0.5 + i * 0.02), rect.y + rect.height * (0.5 + j * 0.02)];
-        let [lo, hi] = [0, 200];
+        const shift = (Math.abs(i) + Math.abs(j)) * 0.04; // 同じくらいなら、画面の真ん中に近い方
+        let [lo, hi] = [best ? best.score + shift : 0, 200];
+        if (!fits(cx, cy, lo)) continue; // いままでのいちばんに届かない
         for (let n = 0; n < 16; n++) {
           const mid = (lo + hi) / 2;
           if (fits(cx, cy, mid)) lo = mid;
           else hi = mid;
         }
-        const score = lo - (Math.abs(i) + Math.abs(j)) * 0.04; // 同じくらいなら、画面の真ん中に近い方
-        if (!best || score > best.score) best = { cx, cy, scale: lo, score };
+        if (!best || lo - shift > best.score) best = { cx, cy, scale: lo, score: lo - shift };
       }
     }
     const { cx, cy, scale } = best;
@@ -87,6 +89,7 @@
     for (let x = x0; x <= x1; x += 8) {
       for (let y = y0; y <= y1; y += 8) {
         const remote = Math.min(x - x0, x1 - x) + Math.min(y - y0, y1 - y); // すみからの遠さ
+        if (best && ROOMY * 40 - remote <= best.score) continue;
         const [dx, dy] = [x - field.center.x, y - field.center.y];
         const off = (1 - 1 / Math.max(0.01, depthIn(dx, dy, a, b))) * Math.hypot(dx, dy); // 氷のふちからの遠さ
         const room = Math.min(off, ...boxes.map((box) => outsideBox(x, y, box))) - MENU;
@@ -95,6 +98,30 @@
       }
     }
     return best;
+  }
+
+  /**
+   * ねらっている間の字幕を、なるべく氷の外へ寄せる。
+   * 氷の真ん中からの遠さを、氷の短い方の幅を1として返す（両側に向かい合わせで置く）
+   */
+  function placeHint(rect, boxes, { center, width, height }, angle) {
+    const [long, short] = [Math.max(width, height), Math.min(width, height)];
+    const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+    // 字幕から見た向きに直す
+    const local = ({ x0, y0, x1, y1 }) => {
+      const points = [[x0, y0], [x1, y1]].map(([x, y]) => [(x - center.x) * cos + (y - center.y) * sin, (y - center.y) * cos - (x - center.x) * sin]);
+      const [xs, ys] = [0, 1].map((i) => points.map((p) => p[i]));
+      return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+    };
+    const [w, h] = [long * 0.33, short * HINT];
+    const screen = local({ x0: rect.x, y0: rect.y, x1: rect.x + rect.width, y1: rect.y + rect.height });
+    const pads = boxes.map(local);
+    for (let at = 0.62; at > 0.38; at -= 0.01) {
+      const free = [at * short, -at * short].every((y) => y - h > screen.y0 && y + h < screen.y1
+        && pads.every((box) => box.x1 < -w || box.x0 > w || box.y1 < y - h || box.y0 > y + h));
+      if (free) return at;
+    }
+    return 0.38;
   }
 
   /** seats は使う席番号の並び。insets は画面のふちの使えない幅（時計やホームバー） */
@@ -122,8 +149,12 @@
     });
     const boxes = pads.flatMap((pad) => pad.boxes);
     const field = placeField(rect, boxes, birds);
-    // 字幕は人の多い長い辺を向く
-    return { width, height, unit, pads, field, menu: findMenuSpot(rect, boxes, field), captionAngle: frames[1].angle };
+    const captionAngle = frames[1].angle; // 字幕は人の多い長い辺を向く
+    return {
+      width, height, unit, pads, field, captionAngle,
+      menu: findMenuSpot(rect, boxes, field),
+      hintAt: placeHint(rect, boxes, field, (captionAngle * Math.PI) / 180),
+    };
   }
 
   Penguin.layout = { computeLayout, toScreen, toField, wayToField, wayToScreen, toScreenAngle, depthIn };

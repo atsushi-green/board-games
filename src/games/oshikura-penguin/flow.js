@@ -107,8 +107,9 @@
     /** CPU がねらいをつける。うそをつくときは、ちがう向きを見せておく */
     async function botAims(i) {
       const mind = minds[i];
-      const lying = rng() < mind.person.liar;
+      mind.mood = bot.mood(mind.person, rng);
       mind.real = null;
+      const { lying, again } = mind.mood;
       const show = (aim) => {
         mind.real = aim;
         glide(i, lying && (aim.x || aim.y) ? bot.decoy(aim, rng) : aim, 380 + rng() * 420);
@@ -117,8 +118,7 @@
       if (phase !== 'open') return;
       consider(i, aims.slice(), show);
       await clock.wait(think * (0.4 + rng() * 0.22) * 1000);
-      // みんなの矢印が出そろってきたら、考えなおす
-      if (phase === 'open' && !lying && rng() < 0.3 + mind.person.late * 0.6) consider(i, aims.slice(), show);
+      if (phase === 'open' && again) consider(i, aims.slice(), show);
     }
 
     // ───────── 1回の「せーの！」 ─────────
@@ -181,7 +181,7 @@
       caption('ふぶき！', hint('storm', 'いまなら こっそり 変えられる') || hint('storm2', '変えても 変えなくても いい'), 'storm');
       for (const i of bots) {
         const mind = minds[i];
-        if (rng() < mind.person.late) consider(i, shown, (aim) => { mind.real = aim; });
+        if (mind.mood.late) consider(i, shown, (aim) => { mind.real = aim; });
       }
       let left = TEMPO.storm;
       let count = 4;
@@ -233,7 +233,7 @@
         const speed = Math.hypot(slide.vx[i], slide.vy[i]);
         if (speed > 2.2) return false; // まだ大きく動いているものがある
         if (speed < 0.3) continue;
-        const ahead = (speed * speed) / (2 * SLIDE.friction) + 0.22;
+        const ahead = (speed * speed) / (2 * SLIDE.friction) + 0.22; // 止まるまでにすべる距離より、少し先
         if (!rules.isIce(slide.ice, slide.turn, slide.x[i] + (slide.vx[i] / speed) * ahead, slide.y[i] + (slide.vy[i] / speed) * ahead)) slow = true;
       }
       return slow;
@@ -265,7 +265,6 @@
             } else {
               stage.onFall(event);
               sounds.splash();
-              if (event.type === 'miss') return;
               cry(slide.owner[event.i]);
               if (event.by !== null) score(event.by, event, falls[event.by]++);
             }

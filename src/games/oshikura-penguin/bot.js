@@ -105,6 +105,15 @@
     return blurred(best.aim, person.blur, rng);
   }
 
+  /**
+   * 1回の「せーの！」でのふるまい方。lying＝ちがう向きを見せておく、again＝矢印が出そろってきたら考えなおす、
+   * late＝ふぶきの間に考えなおす
+   */
+  function mood({ liar, late }, rng) {
+    const lying = rng() < liar;
+    return { lying, again: !lying && rng() < 0.3 + late * 0.6, late: rng() < late };
+  }
+
   /** 一気に最後まで考える（検証とテスト用） */
   function decide(...args) {
     const thinking = plan(...args);
@@ -120,5 +129,5 @@
     return polar(angle, 0.5 + rng() * 0.5);
   }
 
-  Penguin.bot = { LEVELS, createPersonality, plan, decide, decoy, blurred, polar };
+  Penguin.bot = { LEVELS, createPersonality, mood, plan, decide, decoy, blurred, polar };
 })(globalThis.OshikuraPenguin = globalThis.OshikuraPenguin || {});

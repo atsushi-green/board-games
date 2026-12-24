@@ -24,12 +24,13 @@
     }
 
     return {
-      resize({ field, captionAngle }) {
+      resize({ field, captionAngle, hintAt }) {
         const [long, short] = [Math.max(field.width, field.height), Math.min(field.width, field.height)];
         room = long * 0.94;
         Object.assign(captions.style, { left: `${field.center.x}px`, top: `${field.center.y}px`, transform: `rotate(${captionAngle}deg)` });
         captions.style.setProperty('--w', `${long}px`);
         captions.style.setProperty('--h', `${short}px`);
+        captions.style.setProperty('--hint', hintAt);
       },
       /** tone: title | last | hint | storm | count | go | good | win */
       caption(main, sub = '', tone = '') {

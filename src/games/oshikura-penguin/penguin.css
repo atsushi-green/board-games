@@ -31,7 +31,7 @@
 .op-caption.title b { font-size: 1.25em; }
 .op-caption.last b { font-size: 1.45em; color: #ffd84a; }
 /* ねらっている間の字幕は、氷を隠さないように小さく、はしへ寄せる */
-.op-caption.hint { --at: .39; font-size: calc(var(--h) * .078); }
+.op-caption.hint { --at: var(--hint); font-size: calc(var(--h) * .078); }
 .op-caption.hint b { color: #ffe98a; }
 .op-caption.storm b { color: #d7f1ff; }
 .op-caption.count { --at: .22; font-size: calc(var(--h) * .24); }
@@ -84,7 +84,7 @@
 @keyframes op-call { 50% { opacity: 1; stroke-width: 12; } }
 .op-paw { transition: opacity .2s; opacity: 0; }
 .op-pad.is-aimed .op-paw { opacity: 1; }
-.is-storm .op-paw { opacity: 0; }
+.is-storm .op-pad .op-paw { opacity: 0; }
 
 .op-tag {
   position: absolute; width: calc(var(--u) * 114); height: calc(var(--u) * 66); overflow: hidden;
