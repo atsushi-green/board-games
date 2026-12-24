@@ -7,6 +7,7 @@
 //   text(task)           注文の文
 //   how                  動かし方
 //   memo                 おぼえてから作る注文なら true（作る間、見本はかくれる）
+//   fresh                見本の上に指をおいたまま待つと有利になるので、かくれてからさわりなおす注文なら true
 //   tap                  引いて動かすのではなく、一度さわって決める注文なら true
 //   rest                 まだ触れていないときに見せておく答え
 //   move(task, x, y)     指の位置を、答えに直す
@@ -251,6 +252,7 @@
     bento: {
       how: 'うめぼしは 指の 少し上に 出る',
       memo: true,
+      fresh: true,
       rest: { x: 126, y: 40 },
       make: (rng) => ({ x: between(-100, 18, rng), y: between(-36, 36, rng), side: Math.floor(rng() * 3) }),
       text: () => 'うめぼしを もとの場所に',

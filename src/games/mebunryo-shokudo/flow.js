@@ -32,6 +32,7 @@
     // ───────── 手を動かす ─────────
 
     const ticks = players.map(() => ({ x: 0, y: 0 })); // さいごに「コツ」と鳴らした場所
+    const early = players.map(() => false); // いまの指は、作りはじめる前からおいてあったか
     function setAnswer(i, answer) {
       answers[i] = answer;
       stage.setAnswer(i, answer);
@@ -44,11 +45,14 @@
         sounds.touch(i);
         pads.say(i, '');
       }
+      if (first) early[i] = phase !== 'work';
       if (phase === 'boil') {
         if (first && answers[i] === null && elapsed > 0.4) liftEgg(i, elapsed);
         return;
       }
       if (phase !== 'work' || order.tap) return;
+      if (order.fresh && (first || early[i])) pads.say(i, early[i] ? 'いちど はなしてね' : '', 'call');
+      if (order.fresh && early[i]) return;
       if (Math.hypot(x - ticks[i].x, y - ticks[i].y) > 9) {
         ticks[i] = { x, y };
         sounds.tick(Math.min(1, Math.max(0, 0.5 + (x - y) / 420)));
@@ -72,6 +76,7 @@
     /** はちまきを、しめる・はずす */
     async function onBand(i) {
       if (!bandOpen || !rules.canBand(game, i)) return;
+      touched.add(i);
       bands[i] = !bands[i];
       refreshBands();
       if (!bands[i]) return;
@@ -131,7 +136,7 @@
       for (const i of missing()) pads.say(i, '');
     }
 
-    async function work() {
+    function work() {
       phase = 'work';
       for (const i of everyone) if (cooks[i]) cook(i);
     }
@@ -186,10 +191,10 @@
         refreshBands();
         await clock.wait(1700);
       }
-      const text = order.text(task);
-      const rest = game.menu.length - game.index;
+      const tag = last ? 'しめの一品 2倍' : `のこり ${game.menu.length - game.index}品`;
+      const showOrder = () => hud.caption(order.text(task), order.how, 'order', tag);
       sounds.order();
-      hud.caption(text, order.how, 'order', last ? 'しめの一品 2倍' : `のこり ${rest}品`);
+      showOrder();
       await stage.serve(game.menu[game.index], task, game.index);
       bandOpen = true;
       refreshBands();
@@ -205,7 +210,7 @@
         await clock.wait(TEMPO.memo);
         sounds.close();
         await stage.memo(false);
-        hud.caption(text, order.how, 'order', last ? 'しめの一品 2倍' : `のこり ${rest}品`);
+        showOrder();
         work();
       }
       if (order.tap) await boil();
@@ -239,7 +244,7 @@
       for (const rank of [...new Set(results.map((r) => r.rank))].sort((a, b) => b - a)) {
         everyone.filter((i) => results[i].rank === rank).forEach((i) => {
           const { exact, points, band } = results[i];
-          pads.stamp(i, rank, exact);
+          if (answers[i] !== null) pads.stamp(i, rank, exact); // 手つかずの人には、はんこを押さない
           if (exact) {
             stage.sparkle(i);
             sounds.exact();
@@ -254,10 +259,12 @@
         if (rank === 1) break;
         await clock.wait(TEMPO.stamp);
       }
-      const best = results.findIndex((r) => r.rank === 1);
+      const best = answers.findIndex((answer, i) => answer !== null && results[i].rank === 1);
       hud.clearCaption();
-      stage.lookAt(best);
-      stage.setMood('happy');
+      if (best >= 0) {
+        stage.lookAt(best);
+        stage.setMood('happy');
+      }
       crownLeader();
       await clock.wait(TEMPO.rest);
     }

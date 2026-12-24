@@ -3,7 +3,7 @@
 //   look = { t: 時刻, memo: 見本の見えぐあい, reveal: 答えあわせの進みぐあい, held: 触れているか, touched, clock }
 (function (Shokudo) {
   'use strict';
-  const { LOAF, CUPS, FLOOR, NOODLE, ORDERS, thickness, volume, eggWhite, centerOf, smaller, solve, arc } = Shokudo.orders;
+  const { LOAF, CUPS, FLOOR, NOODLE, ORDERS, thickness, volume, eggWhite, centerOf, solve, arc } = Shokudo.orders;
 
   const TAU = Math.PI * 2;
   const INK = '#3b2419';
@@ -769,5 +769,5 @@
     for (let y = ((height / 2) % (size * 2)) - size * 2.5; y < height; y += size * 2) ctx.fillRect(0, y, width, size);
   }
 
-  Shokudo.foods = { INK, TRUE, FONT, PAINT, CUSTOMERS, ellipse, circle, box, panel, line, word, smaller, paintBoard, paintBand, paintCustomer, paintCloth };
+  Shokudo.foods = { INK, TRUE, FONT, PAINT, CUSTOMERS, circle, box, line, word, paintBoard, paintBand, paintCustomer, paintCloth };
 })(globalThis.MebunryoShokudo = globalThis.MebunryoShokudo || {});
