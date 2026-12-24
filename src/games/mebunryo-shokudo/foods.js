@@ -533,7 +533,7 @@
       circle(ctx, 0, 0, 9.5, '#eef3f7');
       circle(ctx, 0, 0, 2.6, '#8493a3');
       ctx.restore();
-      nudge(ctx, look, x, y + 4, 'x');
+      nudge(ctx, look, x, y, 'y');
     },
     noodle(ctx, { length, waves, span, tall }, a, look) {
       const strand = (points) => {

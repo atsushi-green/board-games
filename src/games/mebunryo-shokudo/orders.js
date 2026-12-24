@@ -191,7 +191,7 @@
     },
     pizza: {
       how: 'ピザの まわりを なぞる',
-      rest: 0.5,
+      rest: 0.25,
       make: (rng) => ({ den: pick([3, 5, 6, 7, 8, 9, 10, 12], rng) }),
       text: ({ den }) => `ピザを ${den}分の1だけ 切って`,
       move(_, x, y) {

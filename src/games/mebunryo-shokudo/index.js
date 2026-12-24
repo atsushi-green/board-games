@@ -86,9 +86,9 @@
         if (!skip) {
           skip = element('button', 'button ms-skip', root);
           skip.type = 'button';
-          Object.assign(skip.style, { left: `${layout.center.x}px`, top: `${layout.center.y}px` });
           Chabudai.onTap(skip, onSkip);
         }
+        Object.assign(skip.style, { left: `${layout.center.x}px`, top: `${layout.center.y}px` });
         skip.textContent = `${names}を待たずに進む`;
       },
       showResults(ranking, awards) {

@@ -169,7 +169,6 @@
     }
 
     async function playOrder() {
-      checkpoint(game);
       const task = rules.nextOrder(game, rng);
       order = rules.kindOf(game);
       const last = rules.isLast(game);
@@ -224,6 +223,7 @@
       sounds.stop();
       stage.setMood('hmm');
       const results = rules.judge(game, answers, bands);
+      checkpoint(game);
       refreshBands();
       await clock.wait(TEMPO.stop);
       hud.caption('できばえは？', '', 'memo');
@@ -304,6 +304,7 @@
         pads.setTimer(null);
         refreshBands();
         crownLeader();
+        checkpoint(game);
         if (game.index < 0) {
           hud.caption('いらっしゃい！', '目分量で いちばん近い人が 勝ち', 'title');
           sounds.welcome();

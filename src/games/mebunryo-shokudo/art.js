@@ -99,9 +99,9 @@
       word(ctx, '×2', 270, 104, 74, '#ffd84a', INK);
     },
     last(ctx) {
-      slip(ctx, 'しめの一品', 180, 38, 25, 0.02);
-      place(ctx, 96, 128, 0.78, -0.05, () => PAINT.bento(ctx, { x: -40, y: 0, side: 0 }, { x: -40, y: 0 }, LOOK));
-      place(ctx, 266, 128, 0.95, 0, () => paintCustomer(ctx, 'usagi', 'happy', 1));
+      slip(ctx, 'しめの一品', 118, 36, 25, 0.02);
+      place(ctx, 118, 128, 0.78, -0.05, () => PAINT.bento(ctx, { x: -40, y: 0, side: 0 }, { x: -40, y: 0 }, LOOK));
+      place(ctx, 288, 122, 0.98, 0, () => paintCustomer(ctx, 'usagi', 'happy', 1));
     },
   };
 
