@@ -14,6 +14,7 @@
   const FENCE = 25; // さくの太さ
   const GAP = 5;
   const MENU = 23; // メニューボタンの半径（px）
+  const ROOMY = 8; // メニューボタンのまわりは、これだけ空いていれば十分（px）
 
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
@@ -84,9 +85,10 @@
     let best = null;
     for (let x = x0; x <= x1; x += 6) {
       for (let y = y0; y <= y1; y += 6) {
-        const room = Math.min(outsideBox(x, y, fenced), ...pads.map((pad) => distanceToPad(pad, x, y, unit))) - MENU;
         const remote = Math.min(x - x0, x1 - x) + Math.min(y - y0, y1 - y); // すみからの遠さ
-        const score = Math.min(room, 8) * 40 - remote;
+        if (best && ROOMY * 40 - remote <= best.score) continue; // いくら空いていても、いまの一番には勝てない
+        const room = Math.min(outsideBox(x, y, fenced), ...pads.map((pad) => distanceToPad(pad, x, y, unit))) - MENU;
+        const score = Math.min(room, ROOMY) * 40 - remote;
         if (!best || score > best.score) best = { x, y, room, score };
       }
     }
