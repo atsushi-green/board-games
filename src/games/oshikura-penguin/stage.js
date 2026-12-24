@@ -79,14 +79,17 @@
 
     // ───────── 氷の絵 ─────────
 
-    function trace(c, polygon, dx = 0, dy = 0) {
-      c.beginPath();
+    function outline(c, polygon, dx = 0, dy = 0) {
       polygon.forEach(([x, y], i) => {
         const p = toScreen(field(), x, y);
         if (i) c.lineTo(p.x + dx, p.y + dy);
         else c.moveTo(p.x + dx, p.y + dy);
       });
       c.closePath();
+    }
+    function trace(c, ...shape) {
+      c.beginPath();
+      outline(c, ...shape);
     }
 
     /** いまある氷を描いておく。毎回描くには重いので、割れたときだけ描き直す */
@@ -116,14 +119,17 @@
       fill(side, 0.07, px(0.06), px(0.17));
       fill(rim, 0.07);
       fill(top, 0.01);
-      // 表面のむらと、雪だまり
+      // 表面のむらと、雪だまり。側面にはかからないように、上の面だけに描く
       const random = Penguin.ice.seededRng(floe.seed + 1);
-      c.globalCompositeOperation = 'source-atop';
+      c.save();
+      c.beginPath();
+      for (const i of alive) outline(c, ice.tiles[i].polygon);
+      c.clip();
       for (let i = 0; i < 34; i++) {
         const p = toScreen(field(), (random() * 2 - 1) * ice.a, (random() * 2 - 1) * ice.b);
         ellipse(c, p.x, p.y, px(0.4 + random() * 1.1), px(0.2 + random() * 0.5), random() * TAU, i % 3 ? spot : rim);
       }
-      c.globalCompositeOperation = 'source-over';
+      c.restore();
       // かけらの境目は、うっすらと
       c.strokeStyle = side;
       c.globalAlpha = 0.32;
@@ -574,7 +580,7 @@
     }
 
     function drawTracks() {
-      ctx.lineCap = 'round';
+      ctx.lineCap = 'butt'; // 重なった所が濃くならないように、角ばった端でつなぐ
       ctx.lineWidth = px(0.42);
       for (const { x1, y1, x2, y2, age } of tracks) {
         if (!rules.isIce(ice, turn, x2, y2)) continue;

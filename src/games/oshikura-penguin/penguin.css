@@ -35,7 +35,8 @@
 .op-caption.hint b { color: #ffe98a; }
 .op-caption.storm b { color: #d7f1ff; }
 .op-caption.count { --at: .22; font-size: calc(var(--h) * .24); }
-.op-caption.go { --at: .22; font-size: calc(var(--h) * .2); }
+/* 「せーの！」で見えた、ほんとうの矢印を隠さないように */
+.op-caption.go { --at: var(--hint); font-size: calc(var(--h) * .13); }
 .op-caption.go b { color: #ffd84a; }
 .op-caption.good { --at: .37; }
 .op-caption.good b { color: #ffd84a; }

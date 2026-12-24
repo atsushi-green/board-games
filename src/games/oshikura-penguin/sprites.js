@@ -184,7 +184,7 @@
     ctx.lineJoin = 'round';
     // 止まる場所の輪
     if (safe) ctx.setLineDash([unit * 0.16, unit * 0.13]);
-    else circle(ctx, length, 0, 0.47 * unit, 'rgba(229,67,47,.32)');
+    else circle(ctx, length, 0, 0.47 * unit, 'rgba(255,84,62,.5)');
     ctx.lineCap = 'round';
     for (const [width, paint] of [[0.14, '#fff'], [0.075, safe ? shade(color, -0.12) : ALARM]]) {
       ctx.lineWidth = width * unit;
