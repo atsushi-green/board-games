@@ -36,8 +36,8 @@
   display: flex; align-items: center; justify-content: space-between; gap: .3em; padding: 0 .6em; white-space: nowrap;
   border-radius: calc(var(--strip) * .3); background: var(--c); box-shadow: 0 calc(var(--u) * 4) 0 rgba(43, 26, 16, .38);
 }
-.cg-name { font-size: calc(1.12em * var(--fit)); overflow: hidden; }
-.cg-band b { margin-left: auto; font: 400 1.9em/1 var(--display); }
+.cg-name { flex: 1; min-width: 0; overflow: hidden; font-size: calc(1.12em * var(--fit)); }
+.cg-band b { min-width: 1.86em; text-align: right; font: 400 1.9em/1 var(--display); /* 2桁になっても、名前の幅が変わらないように */ }
 .cg-band small { font-size: .82em; align-self: end; padding-bottom: .45em; margin-left: -.2em; }
 .cg-seat.is-turn .cg-zen { box-shadow: 0 0 0 calc(var(--u) * 5) var(--c), 0 calc(var(--u) * 5) 0 calc(var(--u) * 5) rgba(43, 26, 16, .3); }
 .cg-seat.is-ready .cg-zen { animation: cg-ready .5s ease-in-out infinite alternate; }

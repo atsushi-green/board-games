@@ -95,7 +95,7 @@
     const strip = Math.max(28, 44 * unit); // 名前と得点の帯
     const label = Math.max(15, 21 * unit); // お盆の、重さの●を書くところ
     const pad = 7 * unit;
-    const block = [Math.max(plate, 128), plate + strip];
+    const block = [Math.max(plate, 150), plate + strip];
 
     // お盆は、ちゃぶ台にかからない範囲でいちばん大きく
     let tray;

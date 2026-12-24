@@ -32,12 +32,11 @@
       const band = element('div', 'cg-band', node);
       const name = element('span', 'cg-name', band);
       name.textContent = player.name;
-      name.style.setProperty('--fit', Math.min(1, 4.6 / player.name.length));
       const score = element('b', '', band);
       const goal = element('small', '', band);
       const note = element('div', 'cg-note', seats);
       const plus = element('div', 'cg-plus', front);
-      return { node, note, plus, score, goal, shown: 0 };
+      return { node, name, note, plus, score, goal, shown: 0 };
     });
     const captions = element('div', 'cg-captions', front);
     captions.setAttribute('aria-live', 'polite');
@@ -49,6 +48,13 @@
     let layout = null;
     let gripped = 0; // 手形を出している人
     let spoken = null; // いま出ている字幕 [大きい字, 小さい字, 調子]
+
+    /** 長い名前は、得点の横に入る大きさまで縮める */
+    function fitName({ name }) {
+      name.style.setProperty('--fit', 1);
+      const fit = name.clientWidth / name.scrollWidth;
+      if (fit < 1) name.style.setProperty('--fit', fit * 0.95); // 端数で最後の字が欠けないように、少し余らせる
+    }
 
     const pin = (node, x, y, angle, extra = '') => { node.style.transform = `translate(${x}px, ${y}px) rotate(${angle}deg) ${extra}`; };
 
@@ -85,12 +91,16 @@
           for (const [key, value] of [['--w', spot.note.width], ['--d', spot.note.depth]]) note.style.setProperty(key, `${value}px`);
           pin(plus, spot.plate.x, spot.plate.y, spot.angle);
         });
+        people.forEach(fitName);
         for (const root of [captions, risk]) root.style.setProperty('--r', `${layout.table.r}px`);
         if (spoken) paintCaption(...spoken);
         placeGrip();
       },
 
-      setGoal(target) { for (const { goal } of people) goal.textContent = `/${target}点`; },
+      setGoal(target) {
+        for (const { goal } of people) goal.textContent = `/${target}点`;
+        people.forEach(fitName);
+      },
       setScore(i, value) {
         people[i].shown = value;
         people[i].score.textContent = value;

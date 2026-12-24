@@ -94,7 +94,7 @@
       const dish = [DISHES[kind].name, weightDots(kind)];
       const losing = game.score[rival] + stakes.flip >= game.target;
       if (!open) hud.say(me, dish, '置く所がない！', '…返すしかない');
-      else if (first(`place${me}`)) hud.say(me, dish, '白い所は 絶対に安全', '赤い所は 返るかも');
+      else if (safest === 0 && first(`place${me}`)) hud.say(me, dish, '白い所は 絶対に安全', '赤い所は 返るかも');
       else if (safest > 0 && first(`danger${me}`)) hud.say(me, dish, '安全な所がない！', 'ふちをはじくと 返せる');
       else hud.say(me, dish, losing ? '返すと、負け！' : `返すと 相手に${stakes.flip}点`, `事故なら 相手に${stakes.accident}点`);
       hud.say(rival, '相手の番', `返したら ＋${stakes.flip}点`, `事故なら ＋${stakes.accident}点`);
