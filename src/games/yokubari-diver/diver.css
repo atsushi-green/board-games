@@ -1,0 +1,156 @@
+/* よくばりダイバー。--u は「短い方の辺が 820px の画面での 1px」（layout.js が決める） */
+.yd {
+  --ink: #0b2740;
+  --paper: #fffdf6;
+  --alarm: #ee4034;
+  background: #1f9db2;
+  color: var(--ink);
+  box-shadow: 0 0 0 40px var(--ink); /* 画面が揺れたときに、後ろの畳が見えないように */
+}
+.yd canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yd-stage { pointer-events: none; }
+
+/* 中央の大きな浮き輪 */
+.yd-ring { position: absolute; overflow: visible; pointer-events: none; }
+.yd-ring-edge { stroke: rgba(3, 25, 45, .55); }
+.yd-ring-body { stroke: #fdf8ec; }
+.yd-ring-red { stroke: var(--alarm); transition: stroke-dasharray .5s ease, stroke-dashoffset .5s ease; }
+.yd-ring-ghost { stroke: #ffb39c; transition: stroke-dasharray .2s ease, stroke-dashoffset .2s ease; }
+.yd-ring-shine { stroke: rgba(255, 255, 255, .55); }
+.yd-ring text {
+  font-family: var(--round); font-weight: 700; fill: var(--ink);
+  stroke: #fdf8ec; stroke-width: .28em; stroke-linejoin: round; paint-order: stroke;
+}
+.yd-ring .num { font: 400 1.06em var(--display); }
+.yd-ring.is-hot text { fill: #b3140d; }
+
+/* 字幕。上下に向かい合わせで同じ文を出す */
+.yd-captions { position: absolute; width: 0; height: 0; pointer-events: none; }
+.yd-caption {
+  position: absolute; left: 0; top: 0; width: calc(var(--r) * 1.9);
+  display: grid; justify-items: center; gap: .1em; text-align: center;
+  color: #fff; font-size: calc(var(--r) * .135);
+}
+.yd-caption.near { transform: translate(-50%, -50%) translateY(calc(var(--r) * .57)); }
+.yd-caption.far { transform: translate(-50%, -50%) rotate(180deg) translateY(calc(var(--r) * .57)); }
+.yd-caption b {
+  font: 400 1em/1.15 var(--display); white-space: nowrap;
+  -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill;
+  animation: yd-pop .34s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.yd-caption span {
+  font-size: .41em; line-height: 1.3; white-space: nowrap;
+  padding: .22em .8em; border-radius: 9em; background: rgba(5, 22, 40, .82);
+  animation: yd-fade .3s .12s both;
+}
+.yd-caption.title b { font-size: 1.1em; }
+.yd-caption.last b { font-size: 1.35em; color: #ffd84a; }
+.yd-caption.count b { font-size: 2.1em; line-height: 1; color: #ffd84a; }
+.yd-caption.danger b { font-size: 1.35em; -webkit-text-stroke-color: #7d0f16; }
+.yd-caption.eerie b { color: #bfe6ff; }
+.yd-caption.up b { color: #ffe98a; }
+.yd-caption.win b { font-size: 1.3em; color: #ffd84a; }
+.yd-caption.win.near { transform: translate(-50%, -50%) translateY(calc(var(--r) * .66)); }
+.yd-caption.win.far { transform: translate(-50%, -50%) rotate(180deg) translateY(calc(var(--r) * .66)); }
+@keyframes yd-pop { from { scale: .4; opacity: 0; } }
+@keyframes yd-fade { from { opacity: 0; } }
+
+/* 席ごとの浮き輪と名札。--side は画面中央がある側（1＝右、-1＝左） */
+.yd-pads { position: absolute; inset: 0; pointer-events: none; }
+.yd-pad { position: absolute; width: 0; height: 0; font-size: calc(var(--u) * 16); }
+.yd-float {
+  position: absolute; width: calc(var(--u) * 120); height: calc(var(--u) * 120); overflow: visible;
+  left: calc(var(--u) * (var(--side) * 64 - 60)); top: calc(var(--u) * -49);
+}
+.yd-float-shadow { fill: rgba(3, 25, 45, .3); }
+.yd-float-water { fill: rgba(5, 60, 90, .55); }
+.yd-float .c { fill: var(--c); }
+.yd-float .w { fill: #fffdf6; }
+.yd-float .edge { fill: none; stroke: rgba(11, 39, 64, .22); stroke-width: 3; }
+.yd-float .shine { fill: none; stroke: rgba(255, 255, 255, .8); stroke-width: 5; stroke-linecap: round; }
+.yd-float-ring { transition: transform .12s ease-out; }
+.yd-float-halo { fill: none; stroke: #fff; stroke-width: 6; opacity: 0; }
+.yd-pad.is-held .yd-float-ring { transform: scale(.93); }
+.yd-pad.is-held .yd-float-water { fill: rgba(3, 30, 52, .85); }
+.yd-pad.is-held .yd-float-halo { opacity: .95; }
+.yd-pad[data-state="call"]:not(.is-held) .yd-float-halo { stroke: #ffd84a; animation: yd-call .8s ease-in-out infinite; }
+.yd-pad.is-lost .yd-float-halo { stroke: var(--alarm); animation: yd-call .35s ease-in-out infinite; }
+@keyframes yd-call { 50% { opacity: 1; stroke-width: 11; } }
+.yd-pad[data-state="down"] .yd-float-ring { filter: grayscale(.85) brightness(.8); }
+.yd-pad[data-state="rest"] { opacity: .92; }
+
+.yd-say {
+  position: absolute; left: calc(var(--u) * var(--side) * 64); top: calc(var(--u) * -62);
+  transform: translate(-50%, 0); padding: .12em .8em .18em; border-radius: 9em;
+  font: 400 1.12em/1.3 var(--display); white-space: nowrap; background: var(--ink); color: #fff;
+  box-shadow: 0 calc(var(--u) * 3) 0 rgba(3, 25, 45, .35);
+}
+.yd-say:empty { display: none; }
+.yd-say[data-tone="dive"] { background: #0d4f8a; }
+.yd-say[data-tone="up"] { background: #ffd84a; color: var(--ink); }
+.yd-say[data-tone="call"] { background: #fff; color: var(--ink); }
+.yd-say[data-tone="offer"] { background: rgba(11, 39, 64, .72); }
+.yd-say[data-tone="bait"], .yd-say[data-tone="lost"] { background: var(--alarm); }
+.yd-say[data-tone="win"] { background: #ffd84a; color: var(--ink); font-size: 1.7em; }
+.yd-say[data-tone="rank"] { font-size: 1.35em; }
+
+.yd-tag {
+  position: absolute; width: calc(var(--u) * 116); height: calc(var(--u) * 92); overflow: hidden;
+  left: calc(var(--u) * (var(--side) * -58 - 58)); top: calc(var(--u) * -32);
+  border-radius: calc(var(--u) * 14); background: var(--paper);
+  box-shadow: 0 calc(var(--u) * 4) 0 rgba(3, 25, 45, .3);
+}
+.yd-name {
+  display: grid; place-content: center; height: 29%; white-space: nowrap; overflow: hidden;
+  background: var(--c); font-weight: 700; font-size: calc(1.02em * var(--fit)); line-height: 1.4;
+}
+.yd-carry { display: flex; align-items: center; justify-content: center; gap: .16em; height: 41%; font: 400 1.95em/1 var(--display); }
+.yd-gem { width: .82em; height: .88em; }
+.yd-bank { text-align: center; font-size: .92em; line-height: 1.35; color: #4a6076; }
+.yd-crown {
+  display: none; width: 1.35em; height: 1.05em; margin-right: .35em; vertical-align: -.1em; background: #e39a00;
+  clip-path: polygon(0 15%, 26% 52%, 50% 0, 74% 52%, 100% 15%, 90% 100%, 10% 100%);
+}
+.yd-pad.is-leader .yd-crown { display: inline-block; }
+.yd-bank b { font: 400 1.15em/1 var(--display); color: var(--ink); }
+.yd-pad[data-state="boat"] .yd-carry, .yd-pad[data-state="rest"] .yd-carry,
+.yd-pad[data-state="down"] .yd-carry, .yd-pad[data-state="win"] .yd-carry { opacity: .25; }
+
+.yd-plus {
+  position: absolute; left: calc(var(--u) * var(--side) * -58); top: calc(var(--u) * -40);
+  transform: translate(-50%, -50%); font: 400 2.5em/1 var(--display); opacity: 0; white-space: nowrap;
+  -webkit-text-stroke: .2em var(--ink); paint-order: stroke fill; color: #ffe98a;
+}
+.yd-plus.bad { color: #ff9d92; -webkit-text-stroke-color: #7d0f16; }
+.yd-plus.go { animation: yd-plus 1.7s ease-out; }
+@keyframes yd-plus {
+  0% { opacity: 0; scale: .4; }
+  14% { opacity: 1; scale: 1.15; }
+  24%, 72% { opacity: 1; scale: 1; translate: 0 0; }
+  100% { opacity: 0; translate: 0 -1em; }
+}
+
+.yd-skip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 2; }
+
+/* 結果 */
+.yd-results {
+  position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; overflow: auto;
+  padding: 24px; background: rgba(4, 22, 40, .78); animation: yd-fade .4s both;
+}
+.yd-results > div { display: grid; justify-items: center; gap: 22px; width: min(720px, 100%); }
+.yd-results ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; width: 100%; }
+.yd-results li {
+  display: grid; grid-template-columns: 3.4em minmax(0, 1fr) auto; column-gap: 16px; align-items: center;
+  padding-right: 20px; border-radius: 16px; background: var(--paper); overflow: hidden;
+}
+.yd-results li > b { align-self: stretch; display: grid; place-content: center; background: var(--c); font: 400 22px/1 var(--display); }
+.yd-results li > div { padding: 9px 0 10px; font-size: 17px; line-height: 1.35; }
+.yd-results li span { margin-right: .7em; }
+.yd-results li strong { display: inline-block; font: 400 1em/1.35 var(--display); color: #b3140d; }
+.yd-results li p { margin: 0; font-size: 15px; line-height: 1.4; color: #4a6076; }
+.yd-results li em { font: 400 30px/1 var(--display); }
+.yd-results-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yd *, .yd-caption b { animation-duration: .01s !important; transition-duration: .01s !important; }
+}

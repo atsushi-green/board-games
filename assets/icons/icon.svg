@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <pattern id="weave" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 2.5h10M0 7.5h10" stroke="#8f8a55" stroke-opacity=".38" stroke-width="2"/>
+    </pattern>
+    <clipPath id="top"><circle cx="253" cy="252" r="158"/></clipPath>
+    <g id="cushion">
+      <path d="M-64-64Q0-57 64-64 57 0 64 64 0 57-64 64-57 0-64-64Z" fill="#2b1a10" stroke="#2b1a10" stroke-width="22" stroke-linejoin="round" opacity=".3" transform="translate(12 0)"/>
+      <path d="M-64-64Q0-57 64-64 57 0 64 64 0 57-64 64-57 0-64-64Z" stroke-width="22" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="#c6c089"/>
+  <rect width="512" height="512" fill="url(#weave)"/>
+  <use href="#cushion" transform="translate(96 96) rotate(45) scale(.92)" fill="#ff5a4f" stroke="#ff5a4f"/>
+  <use href="#cushion" transform="translate(416 96) rotate(45) scale(.92)" fill="#ffc52e" stroke="#ffc52e"/>
+  <use href="#cushion" transform="translate(96 416) rotate(45) scale(.92)" fill="#8fd14f" stroke="#8fd14f"/>
+  <use href="#cushion" transform="translate(416 416) rotate(45) scale(.92)" fill="#ff86c0" stroke="#ff86c0"/>
+  <circle cx="270" cy="280" r="170" fill="#2b1a10" opacity=".34"/>
+  <circle cx="256" cy="256" r="170" fill="#5b2a14"/>
+  <g clip-path="url(#top)">
+    <path d="M80 80h360v64H80z" fill="#b06436"/>
+    <path d="M80 142h360v74H80z" fill="#a85c30"/>
+    <path d="M80 214h360v74H80z" fill="#b2683a"/>
+    <path d="M80 286h360v74H80z" fill="#a55829"/>
+    <path d="M80 358h360v74H80z" fill="#ad6034"/>
+    <g fill="none" stroke="#6b3413" stroke-opacity=".45" stroke-width="4">
+      <path d="M90 176q90-34 170 0t170-6M90 196q90-30 170 2t170-8M90 250q120 40 200 0t140 4M90 268q120 38 200 2t140 2M90 322q80-36 160-4t190-4M90 342q80-32 160-2t190-2"/>
+    </g>
+    <path d="M80 141h360v4H80zM80 213h360v4H80zM80 285h360v4H80zM80 357h360v4H80z" fill="#6b3413" opacity=".6"/>
+  </g>
+  <path d="M118 208A146 146 0 0 1 300 114" fill="none" stroke="#ffd9a8" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/>
+</svg>

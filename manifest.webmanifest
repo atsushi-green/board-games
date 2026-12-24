@@ -1,0 +1,17 @@
+{
+  "name": "ちゃぶ台ゲームズ",
+  "short_name": "ちゃぶ台",
+  "description": "タブレット1台をみんなで囲んで遊ぶミニゲーム集",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#b9b37d",
+  "theme_color": "#b9b37d",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

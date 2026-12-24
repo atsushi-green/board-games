@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>ちゃぶ台ゲームズ</title>
+<meta name="description" content="タブレット1台をみんなで囲んで遊ぶミニゲーム集。アプリも登録もいりません。">
+<meta name="theme-color" content="#b9b37d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ちゃぶ台ゲームズ">
+<link rel="stylesheet" href="styles/table.css">
+<link rel="stylesheet" href="src/games/yokubari-diver/diver.css">
+</head>
+<body>
+<div id="safe-area"></div>
+
+<main id="room" data-screen="shelf">
+  <canvas id="tatami"></canvas>
+  <h1 id="sign">ちゃぶ台ゲームズ</h1>
+  <div id="cushions"></div>
+  <div id="table">
+    <canvas id="wood"></canvas>
+    <section id="shelf" aria-label="ゲームをえらぶ"></section>
+    <section id="setup" aria-label="席につく"></section>
+  </div>
+  <div id="tools"></div>
+</main>
+<div id="play" hidden></div>
+<noscript><p id="boot">JavaScript を有効にすると遊べます。</p></noscript>
+
+<!-- 共通部分（この順に読み込む） -->
+<script src="src/table/registry.js"></script>
+<script src="src/table/store.js"></script>
+<script src="src/table/clock.js"></script>
+<script src="src/table/seats.js"></script>
+<script src="src/table/touch.js"></script>
+<script src="src/table/audio.js"></script>
+<script src="src/table/room.js"></script>
+
+<!-- よくばりダイバー -->
+<script src="src/games/yokubari-diver/config.js"></script>
+<script src="src/games/yokubari-diver/rules.js"></script>
+<script src="src/games/yokubari-diver/bot.js"></script>
+<script src="src/games/yokubari-diver/awards.js"></script>
+<script src="src/games/yokubari-diver/layout.js"></script>
+<script src="src/games/yokubari-diver/water.js"></script>
+<script src="src/games/yokubari-diver/sprites.js"></script>
+<script src="src/games/yokubari-diver/art.js"></script>
+<script src="src/games/yokubari-diver/stage.js"></script>
+<script src="src/games/yokubari-diver/hud.js"></script>
+<script src="src/games/yokubari-diver/pads.js"></script>
+<script src="src/games/yokubari-diver/sounds.js"></script>
+<script src="src/games/yokubari-diver/flow.js"></script>
+<script src="src/games/yokubari-diver/index.js"></script>
+
+<!-- ゲームを足すときは、ここにスクリプトを並べる -->
+
+<script src="src/table/app.js"></script>
+</body>
+</html>

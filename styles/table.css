@@ -1,0 +1,214 @@
+/* 共通の画面：畳の部屋、ちゃぶ台、座布団、手前に出す紙。
+   --u は「短い方の辺が 820px の画面での 1px」、--short は短い方の辺（どちらも app.js が入れる） */
+@font-face {
+  font-family: "Dela Gothic One"; font-display: swap;
+  src: url("../assets/fonts/DelaGothicOne.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap;
+  src: url("../assets/fonts/ZenMaruGothic-Bold.woff2") format("woff2");
+}
+:root {
+  --display: "Dela Gothic One", "Hiragino Kaku Gothic StdN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --round: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --sumi: #2b1a10;
+  --washi: #fbf5e6;
+  --shu: #d63e27;
+  --cut: #f1ead0; /* 切り抜いた紙のふち。畳の上の文字を読みやすくする */
+  --u: 1px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body {
+  position: fixed; inset: 0; background: #b9b37d; color: var(--sumi);
+  font: 700 16px/1.6 var(--round); -webkit-text-size-adjust: 100%;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  touch-action: pan-x pan-y; /* 何人かで同時に触っても、拡大・縮小にならないように */
+}
+[hidden] { display: none !important; }
+#safe-area { position: fixed; visibility: hidden; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#boot { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; padding: 24px; text-align: center; background: #b9b37d; }
+
+/* ── ボタン ── */
+button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 4px solid #1f6f8b; outline-offset: 3px; }
+.button {
+  min-height: 48px; padding: .3em 1.4em; border-radius: 99px; background: var(--washi); color: var(--sumi);
+  font-size: 17px; line-height: 1.3; box-shadow: 0 4px 0 rgba(43, 26, 16, .38);
+}
+.button:active { translate: 0 3px; box-shadow: 0 1px 0 rgba(43, 26, 16, .38); }
+.button.primary { background: var(--shu); color: #fff; font: 400 19px/1.3 var(--display); box-shadow: 0 4px 0 #8d2010; }
+.button.primary:active { box-shadow: 0 1px 0 #8d2010; }
+.button:disabled { background: #c9bfa8; color: #8a7d66; box-shadow: 0 4px 0 rgba(43, 26, 16, .2); cursor: default; }
+
+/* ── 部屋 ── */
+#room { position: absolute; inset: 0; }
+#room[data-screen="play"] { visibility: hidden; }
+#tatami { position: absolute; inset: 0; width: 100%; height: 100%; }
+#sign {
+  position: absolute; margin: 0; font: 400 calc(var(--u) * 68)/1.15 var(--display); color: var(--sumi);
+  transition: opacity .35s; white-space: nowrap; -webkit-text-stroke: .15em var(--cut); paint-order: stroke fill;
+  left: calc((50vw - var(--short) * .451) / 2); top: 50%; transform: translate(-50%, -50%); writing-mode: vertical-rl;
+}
+.portrait #sign { left: 50%; top: calc((50vh - var(--short) * .451) / 2); writing-mode: horizontal-tb; }
+#room[data-screen="seats"] #sign { opacity: 0; }
+#tools {
+  position: absolute; display: grid; gap: 10px;
+  right: max(18px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); transition: opacity .3s;
+}
+.portrait #tools { right: 50%; top: auto; bottom: max(26px, env(safe-area-inset-bottom)); translate: 50% 0; grid-auto-flow: column; }
+#room[data-screen="seats"] #tools { opacity: 0; pointer-events: none; }
+.tool { min-height: 44px; padding: 0 1.1em; border-radius: 99px; background: rgba(251, 245, 230, .92); font-size: 15px; box-shadow: 0 3px 0 rgba(43, 26, 16, .28); }
+.tool.off { background: rgba(43, 26, 16, .72); color: #fff; }
+
+/* ── ちゃぶ台 ── */
+#table { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+#wood {
+  position: absolute; left: calc(var(--short) * -.49); top: calc(var(--short) * -.49);
+  width: calc(var(--short) * .98); height: calc(var(--short) * .98); transition: transform .45s cubic-bezier(.3, 1.2, .5, 1);
+}
+#room[data-screen="seats"] #wood { transform: scale(.7); }
+#shelf, #setup { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; transition: opacity .25s; }
+#shelf { width: calc(var(--short) * .9); height: calc(var(--short) * .9); }
+#room:not([data-screen="shelf"]) #shelf, #room:not([data-screen="seats"]) #setup { opacity: 0; pointer-events: none; visibility: hidden; }
+
+.dish {
+  display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; padding: 7.5%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 40%, #e9eef0 72%, #ccd6db);
+  box-shadow: calc(var(--u) * 7) calc(var(--u) * 11) 0 rgba(43, 18, 6, .34), inset 0 0 0 calc(var(--u) * 2.5) #2b5f8c, inset 0 0 0 calc(var(--u) * 5) #fff, inset 0 0 0 calc(var(--u) * 6.5) rgba(43, 95, 140, .55);
+}
+.dish canvas { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 0 0 calc(var(--u) * 2) rgba(20, 50, 80, .5); }
+.dish.empty { display: grid; place-content: center; }
+.dish.empty span {
+  padding: .35em .5em; border-radius: 4px; background: #e5c391; color: #6b3d1b; rotate: -6deg;
+  font: 400 calc(var(--u) * 19)/1.1 var(--display); box-shadow: 0 calc(var(--u) * 3) 0 rgba(43, 18, 6, .35); white-space: nowrap;
+}
+.main-dish { position: absolute; left: 25%; top: 5.5%; width: 50%; height: 50%; cursor: pointer; }
+.crowded .main-dish { left: 32%; top: 20%; width: 36%; height: 36%; }
+.side-dish { position: absolute; width: 14.5%; height: 14.5%; transform: translate(-50%, -50%); }
+.side-dish b {
+  position: absolute; left: 50%; top: 104%; transform: translateX(-50%); white-space: nowrap; font-size: calc(var(--u) * 15); color: #fff3dd;
+  -webkit-text-stroke: .3em #7c3d1d; paint-order: stroke fill; /* 長い名前が天板からはみ出しても読めるように */
+}
+.prop { position: absolute; width: 14%; height: 14%; transform: translate(-50%, -50%); }
+.label { position: absolute; left: 50%; top: 58.5%; width: 66%; transform: translateX(-50%); display: grid; justify-items: center; text-align: center; color: #fff6e6; }
+.label h2 { margin: 0; font: 400 calc(var(--u) * 44)/1.25 var(--display); white-space: nowrap; }
+.label p { margin: 0 0 calc(var(--u) * 14); font-size: calc(var(--u) * 18); line-height: 1.5; white-space: pre-line; }
+.label small { margin-top: calc(var(--u) * 13); font-size: calc(var(--u) * 16); color: #ffdfb5; }
+.label-buttons { display: flex; gap: calc(var(--u) * 14); }
+.label-buttons .button { min-height: max(44px, calc(var(--u) * 54)); font-size: calc(var(--u) * 20); }
+.label-buttons .primary { font-size: calc(var(--u) * 24); padding-inline: 1.7em; }
+
+/* ── 座布団 ── */
+#cushions { position: absolute; inset: 0; pointer-events: none; }
+.cushion {
+  position: absolute; width: calc(var(--u) * 150); height: calc(var(--u) * 132); margin: calc(var(--u) * -66) 0 0 calc(var(--u) * -75);
+  pointer-events: auto; transition: opacity .3s, scale .35s cubic-bezier(.2, 1.6, .4, 1);
+}
+#room:not([data-screen="seats"]) .cushion { opacity: 0; scale: .6; pointer-events: none; visibility: hidden; }
+.cushion svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cushion .shadow, .cushion .light, .cushion .weave, .cushion .tassel { display: none; }
+.cushion .cloth { fill: rgba(251, 245, 230, .32); stroke: rgba(43, 26, 16, .55); stroke-width: 2.5; stroke-dasharray: 7 7; }
+.cushion span { position: relative; font: 400 calc(var(--u) * 44)/1 var(--display); color: rgba(43, 26, 16, .65); }
+.cushion.taken .shadow { display: block; fill: rgba(43, 26, 16, .3); }
+.cushion.taken .cloth { fill: var(--c); stroke: none; }
+.cushion.taken .light { display: block; fill: rgba(255, 255, 255, .34); }
+.cushion.taken .weave { display: block; fill: none; stroke: rgba(43, 26, 16, .2); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.cushion.taken .tassel { display: block; stroke: var(--sumi); stroke-width: 6; stroke-linecap: round; }
+.cushion.taken span { color: var(--sumi); display: block; white-space: nowrap; line-height: 1.35; }
+.cushion.taken::after {
+  content: attr(data-bot); position: absolute; left: 50%; bottom: 17%; transform: translateX(-50%);
+  font-size: max(11px, calc(var(--u) * 15)); line-height: 1; color: rgba(43, 26, 16, .72);
+}
+
+/* ── 席ぎめの盤面 ── */
+#setup {
+  width: calc(var(--short) * .6); height: calc(var(--short) * .6); display: grid; align-content: center; justify-items: center;
+  gap: calc(var(--u) * 11); color: #fff6e6; text-align: center;
+}
+#setup h2 { margin: 0; font: 400 calc(var(--u) * 30)/1.2 var(--display); }
+#setup .message { margin: 0; font-size: calc(var(--u) * 18); line-height: 1.45; width: 82%; text-wrap: balance; }
+#setup .message small { display: block; font-size: max(11px, .78em); color: #ffdfb5; }
+.options { display: grid; gap: calc(var(--u) * 8); }
+.option { display: grid; grid-template-columns: 5.4em auto; align-items: center; gap: .8em; font-size: calc(var(--u) * 17); text-align: right; }
+.choices { display: flex; padding: 3px; border-radius: 99px; background: rgba(50, 20, 6, .48); }
+.choices button { flex: 1; min-height: max(36px, calc(var(--u) * 40)); padding: 0 .95em; border-radius: 99px; white-space: nowrap; color: #ffe9cc; }
+.choices [aria-checked="true"] { background: var(--washi); color: var(--sumi); }
+.button.big { min-height: calc(var(--u) * 62); padding-inline: 2em; font-size: calc(var(--u) * 28); }
+.setup-buttons { display: flex; gap: calc(var(--u) * 4); }
+button.text { min-height: 44px; padding: 0 .8em; font-size: max(14px, calc(var(--u) * 17)); white-space: nowrap; text-decoration: underline; text-underline-offset: .3em; }
+
+/* ── 手前に出す紙 ── */
+.veil { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(32, 18, 8, .62); overflow: auto; animation: fade .2s both; }
+.sheet { width: min(560px, 100%); padding: 24px 28px 26px; border-radius: 22px; background: var(--washi); box-shadow: 0 10px 0 rgba(32, 18, 8, .35); }
+.sheet.small { width: min(430px, 100%); align-self: start; margin-top: 4vh; }
+.sheet.wide { width: min(1080px, 100%); }
+.sheet h2 { margin: 0 0 14px; font: 400 26px/1.3 var(--display); text-align: center; }
+.sheet p { margin: 0; text-wrap: pretty; }
+.sheet-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 22px; }
+.sheet-buttons .button:not(.primary), .menu .button { background: #e9dfc6; box-shadow: 0 4px 0 #bfb08c; }
+@keyframes fade { from { opacity: 0; } }
+.menu { display: grid; gap: 14px; }
+.menu + .sheet-buttons .button { width: 100%; min-height: 58px; }
+.tips { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+.seat-editor { display: grid; gap: 18px; }
+.seat-editor label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; }
+.seat-editor input {
+  height: 50px; width: 100%; padding: 0 16px; border: 3px solid #cdbf9c; border-radius: 14px; background: #fff;
+  font: 700 20px var(--round); color: var(--sumi); -webkit-user-select: text; user-select: text;
+}
+.swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 12px; }
+.swatch { aspect-ratio: 1; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 2px rgba(43, 26, 16, .18); }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--washi), 0 0 0 8px var(--sumi); }
+
+.rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px 20px; }
+.rules li { grid-column: span 2; }
+.rules li:nth-child(4) { grid-column: 2 / 4; }
+.rules canvas { display: block; width: 100%; border-radius: 14px; background: linear-gradient(#1f9db2, #0d3a62); }
+.rules h3 { margin: 10px 0 2px; font: 400 18px/1.35 var(--display); }
+.rules p { font-size: 15px; line-height: 1.55; }
+
+/* ── あそぶ画面の入れ物 ── */
+#play { position: fixed; inset: 0; overflow: hidden; touch-action: none; }
+.menu-button {
+  position: absolute; z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%;
+  background: linear-gradient(var(--sumi) 0 0) 50% 34% / 20px 3px no-repeat, linear-gradient(var(--sumi) 0 0) 50% 50% / 20px 3px no-repeat, linear-gradient(var(--sumi) 0 0) 50% 66% / 20px 3px no-repeat, rgba(251, 245, 230, .85);
+}
+
+/* ── スマホくらいの小さな画面 ── */
+.compact #sign { font-size: 26px; left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); transform: none; writing-mode: horizontal-tb; }
+.compact #tools { grid-auto-flow: column; top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); bottom: auto; translate: none; gap: 6px; }
+.compact.portrait #tools { top: calc(max(12px, env(safe-area-inset-top)) + 38px); right: auto; left: 12px; }
+.compact .tool { min-height: 36px; font-size: 13px; }
+.compact:not(.portrait) #room[data-screen="shelf"] #table { left: 27vw; top: 56vh; }
+.compact.portrait #room[data-screen="shelf"] #table { top: 40vh; }
+.compact #shelf .main-dish { left: 14%; top: 14%; width: 72%; height: 72%; }
+.compact #shelf.several .main-dish { left: 20%; top: 20%; width: 60%; height: 60%; }
+.compact .soon, .compact .side-dish b, .compact .prop { display: none; }
+.compact .label { width: 44vw; color: var(--sumi); -webkit-text-stroke: .22em var(--cut); paint-order: stroke fill; left: calc(100% + 24vw); top: 50%; transform: translate(-50%, -50%); }
+.compact.portrait .label { width: 88vw; left: 50%; top: 104%; transform: translate(-50%, 0); }
+.compact .label h2 { font-size: 30px; }
+.compact .label p { font-size: 15px; margin-bottom: 12px; }
+.compact .label small { font-size: 13px; color: inherit; margin-top: 10px; }
+.compact .label-buttons .button { font-size: 16px; -webkit-text-stroke: 0; }
+.compact .label-buttons .primary { font-size: 19px; }
+.compact #setup {
+  width: calc(100vw - 210px); max-width: 470px; height: auto; max-height: calc(100vh - 14px); overflow: auto; padding: 10px 14px;
+  gap: 6px; border-radius: 18px; background: #7c3d1d; align-content: start;
+}
+.compact.portrait #setup { width: calc(100vw - 20px); max-height: calc(100vh - 210px); padding: 18px 14px; gap: 12px; }
+.compact #setup h2 { font-size: 20px; }
+.compact #setup .message { font-size: 13px; }
+.compact .option { font-size: 13px; }
+.compact .choices button { min-height: 32px; }
+.compact .button.big { min-height: 44px; font-size: 20px; }
+.compact .cushion:nth-child(2), .compact .cushion:nth-child(6) { display: none; }
+
+@media (max-width: 760px) {
+  .rules { grid-template-columns: minmax(0, 1fr); }
+  .rules li, .rules li:nth-child(4) { grid-column: auto; }
+  .sheet { padding: 18px 16px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "chabudai-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "タブレット1台をみんなで囲んで遊ぶミニゲーム集",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test",
+    "simulate": "node tools/simulate-diver.mjs"
+  }
+}
