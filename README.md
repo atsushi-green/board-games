@@ -29,15 +29,17 @@
 
 ビルドは不要で、ファイルを置くだけで動きます。
 
+1. リポジトリを公開にします（無料プランの GitHub Pages は、公開リポジトリだけが対象です）。
+2. GitHub の Settings → Pages で「Deploy from a branch」「main」「/(root)」を選びます。
+
+コマンドで済ませるなら、このフォルダで次の2つを実行します。
+
 ```sh
-git init -b main
-git add -A
-git commit -m "ちゃぶ台ゲームズ"
-gh repo create chabudai-games --public --source=. --push
+gh repo edit --visibility public --accept-visibility-change-consequences
 gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'
 ```
 
-1〜2分で `https://<ユーザー名>.github.io/chabudai-games/` に公開されます。以後は `git push` するだけで更新されます。最後の `gh api` の代わりに、GitHub の Settings → Pages で「Deploy from a branch」「main」「/(root)」を選んでも同じです。
+1〜2分で `https://<ユーザー名>.github.io/board-games/` に公開されます。以後は `git push` するだけで更新されます。
 
 ## タブレットの準備
 
