@@ -65,7 +65,35 @@
     return FILL_ORDER.find((seat) => !taken.includes(seat));
   }
 
+  const outsideBox = (x, y, { x0, y0, x1, y1 }) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1));
+
+  /**
+   * 空いているところで、いちばん画面のすみに近い場所をさがす（メニューボタン用。radius はその半径）。
+   * boxes はさける長方形 { x0, y0, x1, y1 }、fromCenter(x, y) は中央の盤面からの遠さ（px）。
+   */
+  function findCorner(rect, boxes, fromCenter, radius = 23) {
+    const roomy = 8; // まわりがこれだけ空いていれば十分（px）
+    const [x0, y0, x1, y1] = [rect.x + radius, rect.y + radius, rect.x + rect.width - radius, rect.y + rect.height - radius];
+    let best = null;
+    for (let x = x0; x <= x1; x += 8) {
+      for (let y = y0; y <= y1; y += 8) {
+        const remote = Math.min(x - x0, x1 - x) + Math.min(y - y0, y1 - y); // すみからの遠さ
+        if (best && roomy * 40 - remote <= best.score) continue;
+        const room = Math.min(fromCenter(x, y), ...boxes.map((box) => outsideBox(x, y, box))) - radius;
+        const score = Math.min(room, roomy) * 40 - remote;
+        if (!best || score > best.score) best = { x, y, room, score };
+      }
+    }
+    return best;
+  }
+
+  /** 席の人から見た長方形（中心が x, y）を、画面での { x0, y0, x1, y1 } に直す */
+  function boxOf(frame, x, y, width, height) {
+    const [p, q] = [toScreen(frame, x - width / 2, y - height / 2), toScreen(frame, x + width / 2, y + height / 2)];
+    return { x0: Math.min(p.x, q.x), x1: Math.max(p.x, q.x), y0: Math.min(p.y, q.y), y1: Math.max(p.y, q.y) };
+  }
+
   Chabudai.seats = {
-    SEAT_COUNT, MAX_PLAYERS, FILL_ORDER, SEAT_KEYS, seatFrames, toScreen, toLocal, nextSeat,
+    SEAT_COUNT, MAX_PLAYERS, FILL_ORDER, SEAT_KEYS, seatFrames, toScreen, toLocal, nextSeat, outsideBox, findCorner, boxOf,
   };
 })(globalThis.Chabudai = globalThis.Chabudai || {});

@@ -9,6 +9,7 @@
     "simulate": "node tools/simulate-diver.mjs",
     "simulate:shiranpuri-ookami": "node tools/simulate-shiranpuri-ookami.mjs",
     "simulate:chabudai-gaeshi": "node tools/simulate-chabudai-gaeshi.mjs",
-    "simulate:oshikura-penguin": "node tools/simulate-oshikura-penguin.mjs"
+    "simulate:oshikura-penguin": "node tools/simulate-oshikura-penguin.mjs",
+    "simulate:mebunryo-shokudo": "node tools/simulate-mebunryo-shokudo.mjs"
   }
 }
