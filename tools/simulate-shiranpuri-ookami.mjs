@@ -11,8 +11,9 @@ import '../src/games/shiranpuri-ookami/bot.js';
 const { rules, bot, config } = globalThis.ShiranpuriOokami;
 const DAYS = 3;
 const DT = 1 / 20;
-const COURT = 10; // 笛1回にかかる、おおよその秒数
-const BETWEEN = 24; // 1日の始まりと終わりにかかる、おおよその秒数
+// 長さの見積もり（秒）。実際の画面で測った値。CPU の笛は10秒ほどで、人は選ぶのに少し長くかかる
+const COURT = 12; // 笛1回
+const between = (players) => 10 + players * 1.5; // 1日の始まりと終わり
 
 const mean = (list) => list.reduce((a, b) => a + b, 0) / (list.length || 1);
 const pct = (x) => `${(x * 100).toFixed(0)}%`;
@@ -45,7 +46,7 @@ export function playGame(people, rng, flock = 1) {
     log.seconds += day.time;
     rules.endDay(game);
   }
-  log.minutes = (log.seconds + log.courts * COURT + DAYS * BETWEEN) / 60;
+  log.minutes = (log.seconds + log.courts * COURT + DAYS * between(players)) / 60;
   return { game, log };
 }
 
