@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import '../src/table/seats.js';
 
-const { seatFrames, toScreen, toLocal, SEAT_COUNT, SEAT_KEYS, FILL_ORDER } = globalThis.Chabudai.seats;
+const { seatFrames, toScreen, toLocal, nextSeat, SEAT_COUNT, SEAT_KEYS, FILL_ORDER } = globalThis.Chabudai.seats;
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≠ ${b}`);
 
 const SCREENS = {
@@ -59,4 +59,20 @@ test('画面座標と席の座標は行き来できる', () => {
 test('席・キー・埋める順の数がそろっている', () => {
   assert.equal(SEAT_KEYS.length, SEAT_COUNT);
   assert.deepEqual([...FILL_ORDER].sort(), [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('2人用のゲームの CPU は、もう1人の向かいに座る', () => {
+  const [rect] = Object.values(SCREENS);
+  const frames = seatFrames(rect, 230, 120);
+  for (let seat = 0; seat < SEAT_COUNT; seat++) {
+    assert.equal(Math.abs(frames[nextSeat([seat], 2)].angle - frames[seat].angle), 180, `席${seat} の向かい`);
+  }
+});
+
+test('CPU は、空いている席を決まった順に埋める', () => {
+  const taken = [];
+  while (taken.length < SEAT_COUNT) taken.push(nextSeat(taken));
+  assert.deepEqual(taken, FILL_ORDER);
+  assert.equal(nextSeat([2]), 0);
+  assert.equal(nextSeat([0, 4]), 2);
 });

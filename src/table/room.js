@@ -93,15 +93,15 @@
     ctx.fillRect(-width / 2, -height / 2, width, height);
   }
 
-  /** ちゃぶ台の天板。canvas は正方形で、まわりに影の余白を含む */
-  function drawTableTop(canvas, size) {
+  /** ちゃぶ台の天板。canvas は正方形で、半径はその半分の 0.92 倍（まわりは影のための余白） */
+  function drawTableTop(canvas, size, { shadow = true } = {}) {
     const ctx = fit(canvas, size, size);
     const random = dice(5);
     const c = size / 2;
     const r = c * 0.92;
     ctx.translate(c, c);
     ctx.fillStyle = 'rgba(38,26,8,.2)';
-    for (const [dx, dy, grow] of [[14, 20, 1.03], [9, 13, 1.015], [5, 7, 1.004]]) {
+    for (const [dx, dy, grow] of shadow ? [[14, 20, 1.03], [9, 13, 1.015], [5, 7, 1.004]] : []) {
       ctx.beginPath();
       ctx.arc((dx * c) / 300, (dy * c) / 300, r * grow, 0, TAU);
       ctx.fill();
