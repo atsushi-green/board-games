@@ -10,43 +10,6 @@
     return node;
   };
 
-  /**
-   * 描画が追いつかない端末では、少しずつ解像度を下げる。
-   * いちばん下げても速くならなければ、遅い原因は描画ではない（iPad の低電力モードなど）ので元に戻す。
-   */
-  function createQuality(onChange) {
-    const STEPS = [2, 1.5, 1.15, 0.85];
-    const screen = globalThis.devicePixelRatio || 1;
-    let step = Math.max(0, STEPS.filter((r) => r >= screen).length - 1);
-    let last = 0;
-    let times = [];
-    let first = null; // 下げはじめる前の段と、1コマの時間
-    let settled = false;
-    return {
-      get ratio() { return Math.min(STEPS[step], screen); },
-      tick() {
-        const now = performance.now();
-        const ms = now - last;
-        last = now;
-        if (settled || ms > 200) return; // 200ms を超えるのは、裏に回っていたとき
-        times.push(ms);
-        if (times.length < 90) return;
-        const typical = times.sort((a, b) => a - b)[45];
-        times = [];
-        if (typical < 24) return;
-        if (step < STEPS.length - 1) {
-          first ??= { step, typical };
-          step += 1;
-          onChange();
-        } else if (first && typical > first.typical * 0.92) {
-          step = first.step;
-          settled = true;
-          onChange();
-        }
-      },
-    };
-  }
-
   function showResults(root, { players, ranking, awards, onAgain, onExit }) {
     const veil = element('div', 'yd-results', root);
     veil.dataset.ui = '';
@@ -91,7 +54,7 @@
     let flow = null;
     let skip = null;
 
-    const quality = createQuality(() => resize());
+    const quality = Chabudai.createQuality(() => resize());
     function resize() {
       layout = Diver.layout.computeLayout(root.clientWidth, root.clientHeight, table.insets(), players.map((p) => p.seat));
       water.resize(layout.width, layout.height, quality.ratio);

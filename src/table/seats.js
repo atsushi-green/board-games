@@ -59,7 +59,13 @@
     return { dx: dx * Math.cos(rad) - dy * Math.sin(rad), dy: dx * Math.sin(rad) + dy * Math.cos(rad) };
   }
 
+  /** つぎの CPU が座る席。taken は座っている席の番号。2人用のゲームでは、もう1人の向かいに座る */
+  function nextSeat(taken, maxPlayers = MAX_PLAYERS) {
+    if (maxPlayers === 2 && taken.length === 1) return (taken[0] + SEAT_COUNT / 2) % SEAT_COUNT;
+    return FILL_ORDER.find((seat) => !taken.includes(seat));
+  }
+
   Chabudai.seats = {
-    SEAT_COUNT, MAX_PLAYERS, FILL_ORDER, SEAT_KEYS, seatFrames, toScreen, toLocal,
+    SEAT_COUNT, MAX_PLAYERS, FILL_ORDER, SEAT_KEYS, seatFrames, toScreen, toLocal, nextSeat,
   };
 })(globalThis.Chabudai = globalThis.Chabudai || {});

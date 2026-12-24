@@ -4,7 +4,7 @@
 (function (Chabudai) {
   'use strict';
   const { games, store, room, onTap } = Chabudai;
-  const { MAX_PLAYERS, SEAT_COUNT, FILL_ORDER, seatFrames } = Chabudai.seats;
+  const { MAX_PLAYERS, SEAT_COUNT, seatFrames, nextSeat } = Chabudai.seats;
 
   const COLORS = [
     ['#ff5a4f', 'あか'], ['#ffc52e', 'きいろ'], ['#8fd14f', 'みどり'], ['#ff86c0', 'もも'],
@@ -20,7 +20,7 @@
 
   const audio = Chabudai.createAudio();
   const app = {
-    game: games[0],
+    game: games.find(({ id }) => id === store.load('game', '')) ?? games[0], // 前に遊んだゲームから見せる
     // 席番号 → { name, color, isBot }。名前は次に遊ぶときも覚えておく
     seated: new Map(store.load('seats', []).filter(([seat, p]) => seat < SEAT_COUNT && p?.name && p?.color)),
     running: null,
@@ -105,7 +105,10 @@
   function show(screen) {
     $('#room').dataset.screen = screen;
     if (screen === 'shelf') renderShelf();
-    if (screen === 'seats') renderSeats();
+    if (screen === 'seats') {
+      dismissBots();
+      renderSeats();
+    }
   }
 
   // ───────── ゲームをえらぶ ─────────
@@ -174,7 +177,8 @@
     const row = make('div', 'label-buttons');
     if (canResume) row.append(button('つづきから', 'button', () => resume(saved)));
     row.append(button('あそぶ', 'button primary', () => show('seats')));
-    label.append(row, make('small', '', `${game.players[0]}〜${game.players[1]}人・約${game.minutes}分`));
+    const [fewest, most] = game.players;
+    label.append(row, make('small', '', `${fewest === most ? most : `${fewest}〜${most}`}人・約${game.minutes}分`));
     shelf.replaceChildren(...props, ...sides, main, label);
   }
 
@@ -189,6 +193,13 @@
     app.seated.set(seat, { name, color, isBot });
     audio.tone({ freq: 392 * 2 ** (app.seated.size / 6), type: 'triangle', gain: 0.22, release: 0.25 });
     renderSeats();
+  }
+
+  /** 人数の少ないゲームに変えて席が足りなくなったら、あとから入った CPU から席を立つ */
+  function dismissBots() {
+    for (const [seat, { isBot }] of [...app.seated].reverse()) {
+      if (isBot && app.seated.size > maxPlayers()) app.seated.delete(seat);
+    }
   }
 
   function saveSeats() {
@@ -249,7 +260,7 @@
     row.append(button('もどる', 'text', () => show('shelf')));
     if (game.rules.length > 0) row.append(button('あそびかた', 'text', () => showRules()));
     if (!full) {
-      row.append(button('CPUを足す', 'text', () => sit(FILL_ORDER.find((s) => !seated.has(s)), true)));
+      row.append(button('CPUを足す', 'text', () => sit(nextSeat([...seated.keys()], maxPlayers()), true)));
     }
     const lines = make('p', 'message', message);
     if (note) lines.append(make('small', '', note));
@@ -341,8 +352,8 @@
       ...(isFramed || location.protocol === 'file:' ? []
         : [`${menu}から「ホーム画面に追加」すると、全画面で遊べ${worksOffline ? 'て、オフラインでも動き' : ''}ます。`]),
       ...(isIOS ? ['「設定」→「マルチタスクとジェスチャ」で、4本指・5本指の操作をオフにしておくと、大人数で触ったときにほかのアプリへ切りかわりにくくなります。'] : []),
-      'おいた指が反応しなくなるときは、席ぎめの画面で操作を「タップ」に変えてください。',
-      'パソコンでも遊べます。席の並びのとおりに Q・T・P（奥）、A・L（左右）、Z・B・M（手前）のキーを使います。',
+      'よくばりダイバーで、おいた指が反応しなくなるときは、席ぎめの画面で操作を「タップ」に変えてください。',
+      'パソコンでも遊べます。ちゃぶ台返しはマウスで、よくばりダイバーは席の並びのとおりに Q・T・P（奥）、A・L（左右）、Z・B・M（手前）のキーで動かします。',
     ];
     list.append(...tips.map((tip) => make('li', '', tip)));
     openSheet('うまく遊ぶコツ', list, [['とじる', null, true]]);
@@ -376,6 +387,7 @@
 
   function play({ saved = null, options, players } = {}) {
     const { game } = app;
+    store.save('game', game.id);
     app.running?.stop();
     audio.unlock();
     const root = $('#play');
