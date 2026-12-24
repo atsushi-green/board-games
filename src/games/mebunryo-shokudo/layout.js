@@ -12,8 +12,11 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const apart = (p, q, gap) => p.x1 + gap <= q.x0 || q.x1 + gap <= p.x0 || p.y1 + gap <= q.y0 || q.y1 + gap <= p.y0;
 
-  /** どの台にもかからない、真ん中のいちばん広い長方形 */
-  function findCenter(rect, boxes) {
+  /** 幅 w・高さ h の場所に、向かい合わせで注文を書くときの文字の大きさ（shokudo.css の .ms-caption と合わせる） */
+  const letter = (w, h) => Math.min(w / 14, h * 0.118);
+
+  /** どの台にもかからない、真ん中の長方形。注文の文字がいちばん大きく書ける所。sideways は字幕が縦の辺を向くとき */
+  function findCenter(rect, boxes, sideways) {
     let best = null;
     for (let i = -6; i <= 6; i++) {
       for (let j = -6; j <= 6; j++) {
@@ -28,8 +31,9 @@
             else hi = mid;
           }
           const [w, h] = [lo * aspect * 2, lo * 2];
-          const score = Math.min(w, h) * 2 + Math.max(w, h) * 0.5 - (Math.abs(i) + Math.abs(j)) * 2;
-          if (!best || score > best.score) best = { x: cx, y: cy, width: w, height: h, score };
+          const size = sideways ? letter(h, w) : letter(w, h);
+          const score = size * (1 - (Math.abs(i) + Math.abs(j)) * 0.01);
+          if (!best || score > best.score) best = { x: cx, y: cy, width: w, height: h, size, score };
         }
       }
     }
@@ -51,15 +55,16 @@
       const frames = seatFrames(rect, PAD.width * unit, PAD.height * unit);
       return { frames, boxes: seats.map((seat) => boxOf(frames[seat], 0, 0, PAD.width * unit, PAD.height * unit)) };
     };
-    const least = Math.min(rect.width, rect.height) * 0.26; // 真ん中に、注文を書く場所をのこす
+    const sideways = Math.abs(seatFrames(rect, 1, 1)[1].angle) === 90; // 字幕は人の多い長い辺を向く
+    const least = Math.min(rect.width, rect.height) * 0.036; // 注文の文字の、小さくてもこれだけ
     let [lo, hi] = [0.2, LARGEST * base];
     let chosen = null;
     for (let n = 0; n < 9; n++) {
       const unit = n === 0 ? hi : (lo + hi) / 2;
       const { frames, boxes } = place(unit);
       const free = boxes.every((p, i) => boxes.slice(0, i).every((q) => apart(p, q, GAP * unit)));
-      const center = free && findCenter(rect, boxes);
-      if (center && Math.min(center.width, center.height) >= least) {
+      const center = free && findCenter(rect, boxes, sideways);
+      if (center && center.size >= least) {
         chosen = { unit, frames, boxes, center };
         lo = unit;
         if (n === 0) break;
@@ -68,7 +73,7 @@
     const { unit, frames, boxes, center } = chosen;
     // 台の真ん中は、名札の分だけ奥にずれる
     const pads = seats.map((seat) => ({ seat, frame: frames[seat], board: { x: 0, y: -STRIP / 2 } }));
-    const captionAngle = frames[1].angle; // 字幕は人の多い長い辺を向く
+    const captionAngle = frames[1].angle;
     const keep = { x0: center.x - center.width * 0.42, x1: center.x + center.width * 0.42, y0: center.y - center.height * 0.42, y1: center.y + center.height * 0.42 };
     return { width, height, unit, pads, boxes, center, captionAngle, menu: findCorner(rect, boxes, (x, y) => outsideBox(x, y, keep)) };
   }

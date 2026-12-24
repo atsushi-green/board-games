@@ -14,7 +14,7 @@
 //   typical(task)        ふつうの人のずれ。CPU の手元と、称号に使う
 //   exact(task)          これより小さいずれなら「ぴったり賞」
 //   guess(task, off, rng) 正解から off だけずれた答え（CPU 用）
-//   show / goal          できばえと、正解の書き方
+//   show / goal          できばえと、それにそえる文（正解など）
 (function (Shokudo) {
   'use strict';
 
@@ -123,7 +123,7 @@
       exact: () => 0.006,
       guess: ({ num, den }, off, rng) => (rng() < 0.5 ? clamp(num / den + off, 0.02, 0.5) : 1 - clamp(num / den + off, 0.02, 0.5)),
       show: (_, a) => percent(smaller(a)),
-      goal: ({ num, den }) => percent(num / den),
+      goal: ({ num, den }) => `正解 ${percent(num / den)}`,
     },
     half: {
       how: '包丁を 左右に うごかす',
@@ -139,7 +139,7 @@
         const left = Math.round(weightLeft(task, a) * 100);
         return `${left}対${100 - left}`;
       },
-      goal: () => '50対50',
+      goal: () => '正解 50対50',
     },
     pour: {
       how: '上下に うごかして そそぐ',
@@ -160,7 +160,7 @@
       exact: () => 0.025,
       guess: ({ from, to, level }, off) => solve((k) => volume(to, k), volume(from, level) * Math.max(0.05, 1 + off)),
       show: ({ to }, a) => `${volume(to, a).toFixed(0)}ml`,
-      goal: ({ from, level }) => `${volume(from, level).toFixed(0)}ml`,
+      goal: ({ from, level }) => `正解 ${volume(from, level).toFixed(0)}ml`,
     },
     boil: {
       how: 'その時が きたら、さわる',
@@ -173,7 +173,7 @@
       exact: () => 0.12,
       guess: ({ seconds }, off) => Math.max(1, seconds + off),
       show: (_, a) => `${a.toFixed(2)}秒`,
-      goal: ({ seconds }) => `${seconds}秒`,
+      goal: ({ seconds }) => `正解 ${seconds}秒`,
     },
     count: {
       how: '左右に うごかして 数をきめる',
@@ -187,7 +187,7 @@
       exact: () => 0.5,
       guess: ({ beans }, off) => clamp(Math.round(beans + off), 1, 80),
       show: (_, a) => `${a}こ`,
-      goal: ({ beans }) => `${beans}こ`,
+      goal: ({ beans }) => `正解 ${beans}こ`,
     },
     pizza: {
       how: 'ピザの まわりを なぞる',
@@ -203,7 +203,7 @@
       exact: () => 0.0042,
       guess: ({ den }, off, rng) => (rng() < 0.5 ? clamp(1 / den + off, 0.01, 0.5) : 1 - clamp(1 / den + off, 0.01, 0.5)),
       show: (_, a) => `${(smaller(a) * 360).toFixed(0)}度`,
-      goal: ({ den }) => `${(360 / den).toFixed(0)}度`,
+      goal: ({ den }) => `正解 ${(360 / den).toFixed(0)}度`,
     },
     noodle: {
       how: '右へ のばす',
@@ -220,7 +220,7 @@
       exact: () => 0.018,
       guess: ({ length }, off) => clamp(length * (1 + off), 8, NOODLE.longest),
       show: (_, a) => `${(a / 10).toFixed(1)}cm`,
-      goal: ({ length }) => `${(length / 10).toFixed(1)}cm`,
+      goal: ({ length }) => `正解 ${(length / 10).toFixed(1)}cm`,
     },
     yolk: {
       how: 'きみは 指の 少し上に 出る',
@@ -232,8 +232,8 @@
       typical: () => 5,
       exact: () => 1.6,
       guess: (task, off, rng) => nudge(centerOf(task), off, rng),
-      show: (task, a) => `${(apart(a, centerOf(task)) / 4).toFixed(1)}mm ずれ`,
-      goal: () => 'ど真ん中',
+      show: (task, a) => `${(apart(a, centerOf(task)) / 4).toFixed(1)}mm`,
+      goal: () => '真ん中からの ずれ',
     },
     tea: {
       how: '左右に うごかすと こさが 変わる',
@@ -246,12 +246,12 @@
       exact: () => 0.016,
       guess: ({ dark }, off) => clamp(dark + off, 0, 1),
       show: (_, a) => `こさ ${(a * 100).toFixed(0)}`,
-      goal: ({ dark }) => `こさ ${(dark * 100).toFixed(0)}`,
+      goal: ({ dark }) => `正解 ${(dark * 100).toFixed(0)}`,
     },
     bento: {
       how: 'うめぼしは 指の 少し上に 出る',
       memo: true,
-      rest: { x: 132, y: 44 },
+      rest: { x: 126, y: 40 },
       make: (rng) => ({ x: between(-100, 18, rng), y: between(-36, 36, rng), side: Math.floor(rng() * 3) }),
       text: () => 'うめぼしを もとの場所に',
       move: (_, x, y) => carried(x, y),
@@ -259,8 +259,8 @@
       typical: () => 7,
       exact: () => 2.2,
       guess: (task, off, rng) => nudge(task, off, rng),
-      show: (task, a) => `${(apart(a, task) / 4).toFixed(1)}mm ずれ`,
-      goal: () => 'もとの場所',
+      show: (task, a) => `${(apart(a, task) / 4).toFixed(1)}mm`,
+      goal: () => 'もとの場所からの ずれ',
     },
   };
 
