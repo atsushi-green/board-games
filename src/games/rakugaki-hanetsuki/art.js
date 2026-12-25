@@ -119,7 +119,7 @@
         place(ctx, 44, 26, 0.72, 0, () => props.paintBrush(ctx));
       });
       for (const [x, y, a] of [[66, 62, 3.6], [54, 104, 3.1], [66, 146, 2.7]]) place(ctx, x, y, 1, a, () => faces.line(ctx, [[0, -5], [9, 5], [18, -5], [27, 5]], INK, 4.5));
-      props.word(ctx, 'じたばた', 50, 176, 20, INK, '#fff');
+      props.word(ctx, 'じたばた', 45, 176, 18, INK, '#fff');
     },
     split(ctx) {
       const ring = props.createRing(210, INK, 5);

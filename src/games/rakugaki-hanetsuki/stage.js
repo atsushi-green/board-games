@@ -9,6 +9,8 @@
 
   const TAU = Math.PI * 2;
   const TARGET = 52; // 打つところの輪の半径（羽子板の座標）
+  const APPEAR = 850; // 輪は、羽根がとどくこれだけ前から見せる（ミリ秒）
+  const SHRINK = 0.095; // 輪が1ミリ秒に縮む長さ
   const HEIGHT = { smash: 0.25, plain: 0.75, weak: 1.25, lob: 1.7 }; // 飛び方ごとの、山の高さ
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mix = (a, b, k) => a + (b - a) * k;
@@ -28,7 +30,7 @@
     }));
     const flights = new Map(); // 羽根の番号 → { from, to, start, arrive, kind, bow, held, still }
     const stains = []; // 紙にのこる、墨のしぶき
-    const circle = { hits: 0, shown: 0 };
+    const circle = { hits: 0, shown: 0, number: true };
     const easel = { player: null, k: 0, angle: 0, wobble: { x: 0, y: 0, turn: 0, vx: 0, vy: 0, vturn: 0 }, tip: null, left: 1, rest: 1, seal: null };
     let effects = []; // { age, life, paint(k), under }
     let shake = 0;
@@ -73,7 +75,7 @@
         }
         ctx.globalAlpha = 1;
         props.drawRing(ctx, rings[Math.min(lap, 2)], r, 0, part);
-        if (hits === 0) return;
+        if (hits === 0 || !circle.number) return;
         const size = r * 0.62;
         for (const side of [0, Math.PI]) {
           at(0, 0, 1, side, () => {
@@ -144,12 +146,12 @@
     function drawRings() {
       for (const flight of flights.values()) {
         const left = flight.arrive - clock.now;
-        if (flight.held || left > 1000) continue;
+        if (flight.held || left > APPEAR) continue;
         const { x, y } = layout.pads[flight.to].board;
         const good = Math.abs(left) <= SWING.reach;
         const best = Math.abs(left) <= SWING.sharp;
-        const size = TARGET + Math.max(-14, (left / 900) * 118);
-        ctx.globalAlpha = clamp((1000 - left) / 240, 0, 1);
+        const size = TARGET + Math.max(-14, left * SHRINK);
+        ctx.globalAlpha = clamp((APPEAR - left) / 220, 0, 1) * (players[flight.to].isBot ? 0.4 : 1);
         ctx.beginPath();
         ctx.arc(x, y, TARGET * layout.unit, 0, TAU);
         ctx.strokeStyle = 'rgba(255,255,255,.9)';
@@ -326,8 +328,10 @@
       }
     }
 
+    const newSheet = () => ink.createSheet(clamp(layout.easel * ratio, 2.5, 6.5));
     function refreshSheet(board) {
-      board.sheet = board.marks.length ? ink.createSheet(clamp(layout.easel * ratio, 2.5, 6.5)) : null;
+      board.sheet?.free();
+      board.sheet = board.marks.length ? newSheet() : null;
       for (const strokes of board.marks) for (const stroke of strokes) board.sheet.paint(stroke, 0);
     }
 
@@ -337,6 +341,7 @@
         ratio = pixelRatio;
         canvas.width = Math.round(layout.width * ratio);
         canvas.height = Math.round(layout.height * ratio);
+        [paper, ...rings].forEach(props.release);
         paper = props.canvasOf(canvas.width, canvas.height);
         props.paintPaper(paper.getContext('2d'), canvas.width, canvas.height, ratio);
         rings = [INK, RED, GOLD].map((color, i) => props.createRing(radius() * Math.min(ratio, 1.5), color, 5 + i * 7));
@@ -349,9 +354,11 @@
       setAim(i, on) { boards[i].aim = on; },
       setHits(n) {
         if (n === 0) circle.shown = 0;
-        circle.hits = n;
+        Object.assign(circle, { hits: n, number: true });
       },
-      /** 顔の墨を、はじめからぬり直す。marks は [strokes, …] */
+      /** 字幕を出すので、回数の数字だけを隠す */
+      hideHits() { circle.number = false; },
+      /** 顔の墨を、はじめからぬる。marks は [strokes, …] */
       setMarks(i, marks) {
         boards[i].marks = marks.slice();
         if (layout) refreshSheet(boards[i]);
@@ -431,11 +438,12 @@
       clearFlights() { flights.clear(); },
 
       // ───── らくがき
-      /** player の顔を、by の人の方へ向けて、真ん中に大きく出す */
-      async openEasel(player, by) {
+      /** player の顔を、by の人の方へ向けて、真ん中に大きく出す。strokes は、これから描く線の入れもの */
+      async openEasel(player, by, strokes) {
         Object.assign(easel, { player, k: 0.001, angle: angleOf(by), tip: null, left: 1, rest: 1, seal: null });
         Object.assign(easel.wobble, { x: 0, y: 0, turn: 0, vx: 0, vy: 0, vturn: 0 });
-        boards[player].sheet ??= ink.createSheet(clamp(layout.easel * ratio, 2.5, 6.5));
+        boards[player].marks.push(strokes);
+        boards[player].sheet ??= newSheet();
         await clock.tween(560, (k) => { easel.k = Math.max(0.001, k); }, EASE.inOut);
       },
       async closeEasel() {

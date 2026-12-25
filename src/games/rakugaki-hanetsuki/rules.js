@@ -45,20 +45,19 @@
   }
 
   /**
-   * from 〜 until の間にふった羽子板が、どの羽根に、どれだけずれて当たるか（error は早いと負）。
+   * at にふった羽子板が、どの羽根に、どれだけずれて当たるか（error は早いと負）。
    * result: hit（当たる） | early（早すぎて空振り） | none（自分に羽根が来ていない、または、まだ遠い）
    */
-  function swing(game, player, from, until) {
+  function swing(game, player, at) {
     let best = null;
     for (const shuttle of game.play.shuttles) {
-      if (shuttle.to !== player) continue;
-      const error = until < shuttle.arrive ? until - shuttle.arrive : Math.max(0, from - shuttle.arrive);
-      if (!best || Math.abs(error) < Math.abs(best.error)) best = { shuttle, error };
+      const error = at - shuttle.arrive;
+      if (shuttle.to === player && (!best || Math.abs(error) < Math.abs(best.error))) best = { shuttle, error };
     }
     if (!best) return { result: 'none', shuttle: null, error: 0 };
     const { shuttle, error } = best;
     if (Math.abs(error) <= reachOf(game, player)) return { result: 'hit', shuttle, error };
-    const counts = error < 0 && until >= Math.max(shuttle.arrive - SWING.early * game.pace, shuttle.start + SWING.react);
+    const counts = error < 0 && at >= Math.max(shuttle.arrive - SWING.early * game.pace, shuttle.start + SWING.react);
     return { result: counts ? 'early' : 'none', shuttle, error };
   }
 
@@ -112,8 +111,11 @@
     return { loser, scorer };
   }
 
-  /** らくがきを残す。strokes は [[x, y, 太さ, x, y, 太さ, …], …]（どれも 10 倍した整数） */
-  function addMark(game, { on, by, strokes }) { game.marks.push({ on, by, strokes }); }
+  /**
+   * らくがきを残す。strokes は [[x, y, 太さ, x, y, 太さ, …], …]（どれも 10 倍した整数）。
+   * what は CPU が描いたものの名前（人が描いたら null）
+   */
+  function addMark(game, { on, by, strokes, what = null }) { game.marks.push({ on, by, strokes, what }); }
 
   const isOver = (game) => Math.max(...game.ink) >= game.limit;
 

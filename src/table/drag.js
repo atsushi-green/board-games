@@ -7,7 +7,7 @@
 
   /**
    * pick(x, y) … そこに触れたとき動かすもの（席番号など）を返す。なければ null
-   * onDrag(key, x, y, first) … 指の位置が届く。first は触れた瞬間だけ true
+   * onDrag(key, x, y, first, stamp) … 指の位置が届く。first は触れた瞬間だけ true。stamp は触れた時刻（ミリ秒。速さを測るとき用）
    * onHold(key, held) … 触れているか
    */
   function createDrags(root, { pick, onDrag, onHold = () => {} }) {
@@ -22,12 +22,12 @@
       for (const [id, other] of fingers) if (other === key) fingers.delete(id); // あとから触れた指が引きつぐ
       fingers.set(event.pointerId, key);
       onHold(key, true);
-      onDrag(key, event.clientX, event.clientY, true);
+      onDrag(key, event.clientX, event.clientY, true, event.timeStamp);
     }
 
     function onMove(event) {
       const key = fingers.get(event.pointerId);
-      if (key !== undefined) onDrag(key, event.clientX, event.clientY, false);
+      if (key !== undefined) onDrag(key, event.clientX, event.clientY, false, event.timeStamp);
     }
 
     function onUp(event) {

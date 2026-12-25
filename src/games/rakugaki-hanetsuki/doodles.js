@@ -15,7 +15,7 @@
   // closed は、輪のように閉じるもの。描きおわりを、はらわない
   const DOODLES = {
     glasses: { place: 'eyes', closed: true, strokes: () => [ring(-19, -5, 16), bow(-4, -7, 4, -7, -3), ring(19, -5, 16, 1.06, 2.6), bow(35, -8, 52, -14, 0), bow(-35, -8, -52, -14, 0)] },
-    panda: { place: 'eyes', closed: true, strokes: () => [ring(-19, -5, 14.5, 2.1), ring(19, -5, 14.5, 2.1, 2.6)] },
+    panda: { place: 'eyes', closed: true, strokes: () => [ring(-19, -5, 14.5, 1.7), ring(19, -5, 14.5, 1.7, 2.6)] },
     lashes: { place: 'eyes', strokes: () => [0, 1, 2].flatMap((i) => pair(bow(24 + i * 4, -15 + i * 4, 32 + i * 7, -27 + i * 6, -1))) },
     unibrow: { place: 'brow', strokes: () => [zigzag(-34, -23, 34, -23, 3.4, 11)] },
     wrinkles: { place: 'brow', speed: 0.4, strokes: () => [0, 1, 2].map((i) => zigzag(-24 + i * 2, -46 + i * 9, 24 - i * 2, -46 + i * 9, 2, 4)) },

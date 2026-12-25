@@ -59,7 +59,7 @@
         if (kind === 'weak') tone({ freq: 620, to: 330, type: 'triangle', gain: 0.1, attack: 0.02, release: 0.35 });
       },
       /** 空振り */
-      whiff() { noise({ filter: 'bandpass', freq: 700, to: 1900, q: 1.6, gain: 0.24, attack: 0.03, release: 0.12 }); },
+      whiff() { noise({ filter: 'bandpass', freq: 700, to: 1900, q: 1.6, gain: 0.5, attack: 0.03, release: 0.12 }); },
       split() {
         [0, 4, 7, 12, 16].forEach((n, i) => koto(note(n), 0.14, i * 0.05, 0.5));
         drum(0, 0.6);
@@ -77,7 +77,7 @@
         pon(0.5);
       },
       /** 筆が紙をこする。width は線の太さ */
-      brush(width) { noise({ filter: 'bandpass', freq: 1500 + (8 - width) * 420, q: 1.1, gain: 0.05 + width * 0.008, attack: 0.02, release: 0.09 }); },
+      brush(width) { noise({ filter: 'bandpass', freq: 1500 + (8 - width) * 420, q: 1.1, gain: 0.16 + width * 0.02, attack: 0.02, release: 0.09 }); },
       squirm() {
         const freq = 300 + Math.random() * 240;
         tone({ freq, to: freq * 1.7, type: 'sine', gain: 0.2, attack: 0.004, release: 0.08 });

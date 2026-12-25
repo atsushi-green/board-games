@@ -22,10 +22,21 @@
       const find = (selector) => node.querySelector(selector);
       const name = find('.rh-name');
       name.textContent = player.name;
-      name.style.setProperty('--fit', Math.min(1, 4.2 / player.name.length));
+      name.style.setProperty('--fit', Math.min(1, 3.85 / player.name.length));
       layer.append(node);
       return { node, marks: [...node.querySelectorAll('.rh-marks i')], aces: find('.rh-aces b'), say: find('.rh-say') };
     });
+
+    /** ひとことを出す。名札の幅に入るように、長い文は字を小さくする */
+    function write(i, text, tone) {
+      const { say } = pads[i];
+      if (say.textContent !== text) {
+        const widest = Math.max(...text.split('\n').map((line) => line.length - (line.split(' ').length - 1) * 0.7));
+        say.style.setProperty('--fit', Math.min(1, 8.3 / widest));
+        say.textContent = text;
+      }
+      say.dataset.tone = tone;
+    }
 
     return {
       layer,
@@ -44,18 +55,12 @@
       /** 筆をにぎった数 */
       setAces(i, count) { pads[i].aces.textContent = count; },
       setLeader(i, leader) { pads[i].node.classList.toggle('is-leader', leader); },
-      say(i, text, tone = '') {
-        const { say } = pads[i];
-        if (say.textContent !== text) say.textContent = text;
-        say.dataset.tone = tone;
-      },
+      say(i, text, tone = '') { write(i, text, tone); },
       /** 打ったときのひとこと。すぐに消える */
       cheer(i, text, tone) {
-        const { say } = pads[i];
-        say.textContent = text;
-        say.dataset.tone = '';
-        void say.offsetWidth; // アニメーションを頭からやり直す
-        say.dataset.tone = tone;
+        write(i, text, '');
+        void pads[i].say.offsetWidth; // アニメーションを頭からやり直す
+        pads[i].say.dataset.tone = tone;
       },
     };
   }

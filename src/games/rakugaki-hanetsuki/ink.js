@@ -12,25 +12,31 @@
   /** 筆。墨は INK.length の長さで切れる。strokes が描いた線 */
   function createBrush() {
     const strokes = [];
-    let tip = null; // { x, y, at, width, speed, way }
+    let tip = null; // { x, y, at, width, speed, way, mid（線をのばした先。ひとつ前の位置との真ん中） }
     let left = INK.length;
 
     function dot(x, y, width) { strokes[strokes.length - 1].push(Math.round(x * 10), Math.round(y * 10), Math.round(width * 10)); }
 
-    /** 筆先を (x, y) へ動かす。速さから太さをきめ、墨がなくなってきたら細くする */
+    /**
+     * 筆先を (x, y) へ動かす。速さから太さをきめ、墨がなくなってきたら細くする。
+     * 位置と位置の真ん中どうしを曲線でつなぐので、すばやく丸を描いても角ばらない
+     */
     function move(x, y, at) {
       if (!tip || left <= 0) return;
       const far = Math.hypot(x - tip.x, y - tip.y);
       if (far < STEP) return;
       const speed = far / Math.max(4, at - tip.at);
       const goal = clamp(INK.thick - speed * 9.5, INK.thin, INK.thick) * Math.min(1, 0.35 + left / 90);
-      const steps = Math.ceil(far / 4); // 速く動いたときは、間をうめる
+      const mid = [(tip.x + x) / 2, (tip.y + y) / 2];
+      const steps = Math.ceil(far / 4);
       for (let i = 1; i <= steps && left > 0; i++) {
+        const k = i / steps;
+        const [a, b, c] = [(1 - k) ** 2, 2 * k * (1 - k), k * k];
         tip.width += (goal - tip.width) * 0.3;
         left -= far / steps;
-        dot(tip.x + ((x - tip.x) * i) / steps, tip.y + ((y - tip.y) * i) / steps, tip.width);
+        dot(a * tip.mid[0] + b * tip.x + c * mid[0], a * tip.mid[1] + b * tip.y + c * mid[1], tip.width);
       }
-      Object.assign(tip, { speed: tip.speed * 0.5 + speed * 0.5, way: [(x - tip.x) / far, (y - tip.y) / far], x, y, at });
+      Object.assign(tip, { speed: tip.speed * 0.5 + speed * 0.5, way: [(x - tip.x) / far, (y - tip.y) / far], x, y, at, mid });
     }
 
     return {
@@ -39,12 +45,13 @@
       down(x, y, at) {
         if (left <= 0) return;
         strokes.push([]);
-        tip = { x, y, at, width: 5.4, speed: 0, way: null };
+        tip = { x, y, at, width: 5.4, speed: 0, way: null, mid: [x, y] };
         dot(x, y, tip.width);
       },
       move,
       /** 筆をはなす。速いままはなしたら、すっとはらう */
       up(sweep = true) {
+        if (tip?.way && left > 0) dot(tip.x, tip.y, tip.width);
         if (sweep && tip?.way && tip.speed > 0.16) {
           const long = Math.min(15, tip.speed * 34);
           for (let i = 1; i <= 5; i++) dot(tip.x + (tip.way[0] * long * i) / 5, tip.y + (tip.way[1] * long * i) / 5, tip.width * (1 - i / 5.6));
@@ -85,6 +92,8 @@
     ctx.clip();
     return {
       paint(stroke, from) { paintStroke(ctx, stroke, from); },
+      /** もう使わない。絵の置き場を、すぐに空ける */
+      free() { canvas.width = canvas.height = 0; },
       /** いまの座標の (0, 0) を真ん中にして、墨をのせる */
       stamp(target) { target.drawImage(canvas, -canvas.width / scale / 2, -canvas.height / scale / 2, canvas.width / scale, canvas.height / scale); },
     };

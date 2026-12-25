@@ -15,7 +15,7 @@
     const someoneElse = (i) => everyone.filter((j) => j !== i)[Math.floor(rng() * (players.length - 1))];
 
     let phase = 'idle'; // idle | serve | rally | fallen | draw
-    const caught = new Set(); // 羽子板にくっついている羽根の番号。はじく向きが決まるまでの、ほんの少しの間
+    const caught = new Map(); // 羽子板にくっついている羽根。はじく向きが決まるまでの、ほんの少しの間。羽根の番号 → タイミングのずれ
     const plans = new Map(); // CPU の予定。羽根の番号 → { at, error }
     const lessons = everyone.map(() => 2); // はじめの何回かは、いつ打つかを名札で教える
     let art = null; // いまのらくがき { brush, done（紙にのせた点の数）, loser, scorer, begun, tip, squirm }
@@ -49,7 +49,7 @@
       if (isBot(to)) plans.set(id, { at: bot.swingAt(game, shuttle, rivals[to], rng), error: null });
       else if (lessons[to] > 0) {
         lessons[to] -= 1;
-        pads.say(to, '輪が かさなったら はじく！', 'hint');
+        pads.say(to, '輪が かさなったら\nはじく！', 'hint');
       }
     }
 
@@ -69,9 +69,9 @@
     }
 
     /** 羽根が羽子板に当たった。向きが決まるまで、くっつけておく */
-    function grab(shuttle) {
+    function grab(shuttle, error) {
       if (caught.has(shuttle.id)) return;
-      caught.add(shuttle.id);
+      caught.set(shuttle.id, error);
       stage.hold(shuttle.id);
       sounds.hit(game.play.hits + 1);
     }
@@ -91,7 +91,7 @@
 
     function strike(shuttle, { to, power, error }) {
       const player = shuttle.to;
-      grab(shuttle);
+      grab(shuttle, error);
       caught.delete(shuttle.id);
       const { extra, grade, kind } = rules.strike(game, shuttle, { to, power, error }, clock.now, rng);
       const { hits } = game.play;
@@ -118,6 +118,7 @@
       caught.clear();
       plans.clear();
       stage.drop(shuttle.id);
+      stage.hideHits();
       refresh();
       quiet();
       stage.setMood(loser, 'ouch');
@@ -127,35 +128,38 @@
     }
 
     /** 指の動きから、ふったとわかった（swings.js） */
-    function onSwing(i, { from, until: to, angle, power, still }) {
+    function onSwing(i, { at, angle, power, still }) {
       if (phase === 'serve') {
         if (i === game.server && !still) serve(angle === null ? someoneElse(i) : aimedAt(i, angle), power);
         return;
       }
       if (phase !== 'rally') return;
-      const { result, shuttle, error } = rules.swing(game, i, from - SWING.lag, to);
-      if (result === 'hit') strike(shuttle, { to: angle === null ? shuttle.from : aimedAt(i, angle), power, error });
-      else if (!still) {
-        stage.swing(i, angle ?? undefined);
-        sounds.whiff();
-        if (result === 'early') miss(shuttle, 'early');
+      const held = game.play.shuttles.find((s) => s.to === i && caught.has(s.id));
+      if (still && !held) return;
+      const { result, shuttle, error } = held ? { result: 'hit', shuttle: held, error: caught.get(held.id) } : rules.swing(game, i, at - SWING.lag);
+      if (result === 'hit') {
+        strike(shuttle, { to: angle === null ? shuttle.from : aimedAt(i, angle), power, error });
+        return;
       }
+      stage.swing(i, angle ?? undefined);
+      sounds.whiff();
+      if (result === 'early') miss(shuttle, 'early');
     }
 
     /** 羽子板のまわりに触れた・動いた */
-    function onFinger(i, x, y, first) {
+    function onFinger(i, x, y, first, stamp) {
       if (phase === 'draw') {
         if (first && i === art.loser) squirm();
         return;
       }
       if (!first) {
-        swings.move(i, x, y);
+        swings.move(i, x, y, stamp);
         return;
       }
-      swings.down(i, x, y);
+      swings.down(i, x, y, stamp);
       if (phase !== 'rally') return;
-      const { result, shuttle } = rules.swing(game, i, clock.now - SWING.lag, clock.now);
-      if (result === 'hit') grab(shuttle); // 触れた瞬間に音を鳴らす。どこへ打つかは、このあとの動きで決まる
+      const { result, shuttle, error } = rules.swing(game, i, clock.now - SWING.lag);
+      if (result === 'hit') grab(shuttle, error); // 触れた瞬間に音を鳴らす。どこへ打つかは、このあとの動きで決まる
     }
 
     /** CPU が、見こんだ時刻に打つ */
@@ -172,7 +176,7 @@
         }
         const error = plan.at - shuttle.arrive;
         if (Math.abs(error) <= rules.reachOf(game, to)) {
-          grab(shuttle);
+          grab(shuttle, error);
           plans.set(id, { at: clock.now + TEMPO.stick, error });
         } else if (error < 0) {
           stage.swing(to);
@@ -226,14 +230,14 @@
       art.done = count;
     }
 
-    function onBrush(x, y, first) {
+    function onBrush(x, y, first, stamp) {
       const p = phase === 'draw' && !isBot(art.scorer) ? stage.toEasel(x, y) : null;
       if (!p) return;
       if (first) {
         if (!art.begun) pads.say(art.scorer, '');
         art.begun = true;
-        art.brush.down(p.x, p.y, clock.now);
-      } else art.brush.move(p.x, p.y, clock.now);
+        art.brush.down(p.x, p.y, stamp);
+      } else art.brush.move(p.x, p.y, stamp);
       art.tip = p;
       soak();
     }
@@ -256,19 +260,20 @@
     /** 道すじ（羽子板の座標の並び）を、筆でなぞる。顔がゆれると、手元がくるう */
     async function trace(path, speed, closed) {
       const { brush } = art;
+      const rush = isBot(art.loser) ? TEMPO.rush : 1;
       const hand = ([x, y]) => {
         const { x: dx, y: dy, turn } = stage.wobble;
         const [px, py] = [x - dx, y - dy];
         return { x: px * Math.cos(-turn) - py * Math.sin(-turn), y: px * Math.sin(-turn) + py * Math.cos(-turn) };
       };
       const from = art.tip ?? { x: path[0][0] + 20, y: path[0][1] - 20 };
-      await clock.tween(150, (k) => { art.tip = { x: from.x + (path[0][0] - from.x) * k, y: from.y + (path[0][1] - from.y) * k }; });
+      await clock.tween(150 / rush, (k) => { art.tip = { x: from.x + (path[0][0] - from.x) * k, y: from.y + (path[0][1] - from.y) * k }; });
       const start = hand(path[0]);
       brush.down(start.x, start.y, clock.now);
       let [i, rest, time] = [1, 0, clock.now];
       await until((dt) => {
         if (phase !== 'draw') return true;
-        rest += dt * 1000 * speed;
+        rest += dt * 1000 * speed * rush;
         while (i < path.length) {
           const far = Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]);
           if (rest < far) break;
@@ -306,9 +311,8 @@
       art = { brush: Hane.ink.createBrush(), stroke: null, done: 0, loser, scorer, begun: false, tip: null, squirm: 0 };
       const { brush } = art;
       const marks = game.marks.filter((mark) => mark.on === loser);
-      stage.setMarks(loser, [...marks.map((mark) => mark.strokes), brush.strokes]);
       sounds.easel();
-      await stage.openEasel(loser, scorer);
+      await stage.openEasel(loser, scorer, brush.strokes);
       phase = 'draw';
       if (!isBot(scorer)) pads.say(scorer, 'らくがき どうぞ！', 'call');
       if (!isBot(loser)) pads.say(loser, 'たたいて じたばた！', 'call');
@@ -332,7 +336,8 @@
           squirm();
           nextSquirm = rng() < 0.7 ? 130 + rng() * 160 : 900 + rng() * 1400;
         }
-        stage.setEasel({ tip: art.tip, left: brush.left, rest: Math.max(0, left / INK.time) });
+        const inviting = { x: 24 + Math.sin(idle / 260) * 7, y: 8 + Math.cos(idle / 260) * 4 }; // 描きはじめるまで、筆がゆれて待つ
+        stage.setEasel({ tip: art.begun ? art.tip : inviting, left: brush.left, rest: Math.max(0, left / INK.time) });
         return finished || left <= 0 || (!isBot(scorer) && brush.left <= 0) || idle > TEMPO.idle;
       });
       if (!art.begun) { // だれも描かなかったら、×をひとつ
@@ -374,9 +379,9 @@
       sounds.drumroll(1.5);
       await clock.wait(1600);
       for (const rank of [...new Set(ranking.map((r) => r.rank))].reverse()) {
-        for (const { player } of ranking.filter((r) => r.rank === rank)) {
+        for (const { player, ink } of ranking.filter((r) => r.rank === rank)) {
           pads.say(player, `${rank}位`, rank === 1 ? 'win' : 'rank');
-          stage.setMood(player, rank === 1 ? 'happy' : 'sad');
+          stage.setMood(player, rank === 1 ? 'happy' : ink === 0 ? 'plain' : 'sad');
         }
         sounds.rank(players.length - rank);
         await clock.wait(rank === 2 ? 900 : 560);

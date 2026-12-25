@@ -18,6 +18,8 @@
     };
   }
   const canvasOf = (width, height) => Object.assign(document.createElement('canvas'), { width: Math.ceil(width), height: Math.ceil(height) });
+  /** もう使わない絵の置き場を、すぐに空ける（iPad の Safari は、作り直すたびにためこんで足りなくなる） */
+  const release = (canvas) => { if (canvas) canvas.width = canvas.height = 0; };
 
   // ───────── 紙 ─────────
 
@@ -255,6 +257,6 @@
   }
 
   Hane.props = {
-    INK, RED, GOLD, FONT, scatter, canvasOf, blossom, cloud, paintPaper, createRing, drawRing, paintShuttle, paintArrow, paintSplat, paintBrush, paintSeal, word,
+    INK, RED, GOLD, FONT, scatter, canvasOf, release, blossom, cloud, paintPaper, createRing, drawRing, paintShuttle, paintArrow, paintSplat, paintBrush, paintSeal, word,
   };
 })(globalThis.RakugakiHanetsuki = globalThis.RakugakiHanetsuki || {});
