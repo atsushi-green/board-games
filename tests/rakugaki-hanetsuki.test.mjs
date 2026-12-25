@@ -236,10 +236,10 @@ test('つよい CPU は、自分が負けて終わる相手には、あまり打
 // ───────── 指の動き ─────────
 
 /** 時計を手で進める羽子板。at: ゲームの時刻、指の時刻は少しずれている */
-function racket() {
+function racket(unit = 1.3) {
   let now = 1000;
   const got = [];
-  const swings = createSwings({ now: () => now, unit: () => 1.3, onSwing: (key, swing) => got.push({ key, ...swing }) });
+  const swings = createSwings({ now: () => now, unit: () => unit, onSwing: (key, swing) => got.push({ key, ...swing }) });
   const stamp = () => now + 5e6;
   return {
     got,
@@ -265,8 +265,9 @@ function racket() {
 }
 
 test('触れてすぐはじくと、触れた瞬間にふったことになり、向きと強さがわかる', () => {
-  for (const [speed, power] of [[320, 'soft'], [900, 'plain'], [2600, 'hard']]) {
-    const r = racket();
+  // 羽子板の大きさ（1.3 はタブレット、0.6 はスマホ）が変わっても、同じ速さの指なら同じ強さ
+  for (const [speed, power, unit] of [[320, 'soft', 1.3], [900, 'plain', 1.3], [2600, 'hard', 1.3], [320, 'soft', 0.6], [900, 'plain', 0.6], [2600, 'hard', 0.6]]) {
+    const r = racket(unit);
     r.down();
     r.slide([0, 0], [60, -60], speed);
     r.up();

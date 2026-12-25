@@ -17,13 +17,13 @@
   function createSwings({ now, unit, onSwing }) {
     const fingers = new Map(); // key → { at, x, y, state, trail }。state: fresh（触れたばかり） | rest（おいている） | used（ふりおわった）
 
-    /** いまの速さ。さいごの動きだけで測る（触れてから止まっていた間は数えない） */
+    /** いまの速さ（px / ミリ秒）。さいごの動きだけで測る（触れてから止まっていた間は数えない） */
     function speedOf({ trail }) {
       const last = trail[trail.length - 1];
       let i = trail.length - 2;
       while (i > 0 && last.stamp - trail[i].stamp < 7) i -= 1;
       const before = trail[i];
-      return Math.hypot(last.x - before.x, last.y - before.y) / unit() / Math.max(7, last.stamp - before.stamp);
+      return Math.hypot(last.x - before.x, last.y - before.y) / Math.max(7, last.stamp - before.stamp);
     }
 
     function flick(key, finger, at, from, x, y) {
