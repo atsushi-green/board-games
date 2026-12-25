@@ -22,7 +22,7 @@
     smash: 0.82, // バシッ：強くはじいて、タイミングも合ったとき
     plain: 1,
     weak: 1.5, // へろへろ：強くはじいたのに、タイミングがずれたとき
-    lob: 1.32, // ふわり：そっとはじいたとき
+    lob: 1.32, // ふわり：そっとはじいたとき。高く上がる
     perfect: 0.9, // ぴったりなら、さらにこの倍率（ふわりには、かけない）
   };
 
@@ -69,5 +69,10 @@
     hard: { sigma: 60, cunning: 0.85, smash: 0.5 },
   };
 
-  Hane.config = { FLIGHT, SWING, SHOT, FLICK, SPLIT, GAP, TUNE, INK, TEMPO, LEVELS };
+  // 飛び方ごとの、落ちてくる瞬間の読みにくさ。ふわりは高く上がるので、読みにくい。
+  // 人には、輪をとどく何ミリ秒前から見せるか（SHOW）で、CPU には、ずれの倍率（READ）で差をつける
+  const SHOW = { smash: 850, plain: 850, weak: 850, lob: 550 };
+  const READ = { smash: 1, plain: 1, weak: 0.8, lob: 1.2 };
+
+  Hane.config = { FLIGHT, SWING, SHOT, FLICK, SPLIT, GAP, TUNE, INK, TEMPO, LEVELS, SHOW, READ };
 })(globalThis.RakugakiHanetsuki = globalThis.RakugakiHanetsuki || {});

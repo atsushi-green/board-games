@@ -54,6 +54,7 @@
 @keyframes rh-blot { from { scale: 2.6; opacity: 0; } }
 .rh-pad.is-close .rh-marks { animation: rh-throb .8s ease-in-out infinite; }
 @keyframes rh-throb { 50% { scale: 1.16; } }
+@keyframes rh-beckon { 50% { scale: 1.06; } }
 .rh-aces { flex: none; display: flex; align-items: center; justify-content: center; width: 22%; line-height: 1; }
 .rh-aces svg { width: 1em; height: 1em; }
 .rh-aces b { font: 400 .95em/1 var(--display); }
@@ -67,7 +68,7 @@
 .rh-say:empty { display: none; }
 /* 遊び方を教えるひとことは、名札の上に重ねて大きく出す */
 .rh-say:is([data-tone="call"], [data-tone="hint"]) { padding: .2em .45em .28em; background: #ffd84a; color: var(--ink); font-size: calc(1em * var(--fit)); }
-.rh-say[data-tone="call"] { animation: rh-throb .8s ease-in-out infinite; }
+.rh-say[data-tone="call"] { animation: rh-beckon .8s ease-in-out infinite; }
 .rh-say[data-tone="hint"] { top: calc(var(--u) * 64); }
 .rh-say[data-tone="oops"] { font-size: 1.45em; background: var(--red); }
 .rh-say:is([data-tone="perfect"], [data-tone="smash"], [data-tone="lob"], [data-tone="weak"], [data-tone="squirm"]) { animation: rh-cheer .75s ease-out both; }

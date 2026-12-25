@@ -1,7 +1,7 @@
 // CPU の打ち手。羽根がとどく瞬間を、腕前なりのずれで見こんで打つ。羽根が速いほど、ずれは大きくなる。
 (function (Hane) {
   'use strict';
-  const { LEVELS } = Hane.config;
+  const { LEVELS, READ } = Hane.config;
   const { rules } = Hane;
 
   /** 平均 0・ばらつき 1 の、つりがね形の乱数 */
@@ -18,7 +18,7 @@
   /** いつ羽子板をふるか */
   function swingAt(game, shuttle, rival, rng) {
     const crowd = game.play.shuttles.some((s) => s !== shuttle && s.to === shuttle.to && Math.abs(s.arrive - shuttle.arrive) < 900) ? 1.3 : 1;
-    return shuttle.arrive + bell(rng) * rival.sigma * hurry((shuttle.arrive - shuttle.start) / game.pace) * crowd * Math.sqrt(game.pace);
+    return shuttle.arrive + bell(rng) * rival.sigma * hurry((shuttle.arrive - shuttle.start) / game.pace) * READ[shuttle.kind] * crowd * Math.sqrt(game.pace);
   }
 
   const choosePower = ({ smash, lob }, rng) => {
@@ -50,5 +50,5 @@
     return others.find((_, n) => (dice -= weights[n]) <= 0) ?? others[others.length - 1];
   }
 
-  Hane.bot = { createRival, swingAt, choosePower, chooseTarget, wins, bell };
+  Hane.bot = { createRival, swingAt, choosePower, chooseTarget };
 })(globalThis.RakugakiHanetsuki = globalThis.RakugakiHanetsuki || {});

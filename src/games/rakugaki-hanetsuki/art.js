@@ -2,7 +2,7 @@
 (function (Hane) {
   'use strict';
   const { faces, ink, doodles, props } = Hane;
-  const { INK, RED, GOLD } = props;
+  const { INK, RED } = props;
 
   const TAU = Math.PI * 2;
   const place = (ctx, x, y, scale, angle, paint) => {
@@ -160,5 +160,5 @@
     document.fonts?.load(`400 20px ${props.FONT}`).then(paint, () => {});
   }
 
-  Hane.art = { paintCover, paintScene, paintPortrait, strokesOf, GOLD };
+  Hane.art = { paintCover, paintScene, paintPortrait, strokesOf };
 })(globalThis.RakugakiHanetsuki = globalThis.RakugakiHanetsuki || {});

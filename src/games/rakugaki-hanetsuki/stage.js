@@ -2,16 +2,15 @@
 (function (Hane) {
   'use strict';
   const { faces, ink, props } = Hane;
-  const { SWING, SPLIT } = Hane.config;
+  const { SWING, SPLIT, SHOW } = Hane.config;
   const { INK, RED, GOLD } = props;
   const { EASE } = globalThis.Chabudai;
   const { toLocal } = globalThis.Chabudai.seats;
 
   const TAU = Math.PI * 2;
   const TARGET = 52; // 打つところの輪の半径（羽子板の座標）
-  const APPEAR = 850; // 輪は、羽根がとどくこれだけ前から見せる（ミリ秒）
   const SHRINK = 0.095; // 輪が1ミリ秒に縮む長さ
-  const HEIGHT = { smash: 0.25, plain: 0.75, weak: 1.25, lob: 1.7 }; // 飛び方ごとの、山の高さ
+  const HEIGHT = { smash: 0.25, plain: 0.75, weak: 1.1, lob: 2.3 }; // 飛び方ごとの、山の高さ
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const mix = (a, b, k) => a + (b - a) * k;
   const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -146,12 +145,13 @@
     function drawRings() {
       for (const flight of flights.values()) {
         const left = flight.arrive - clock.now;
-        if (flight.held || left > APPEAR) continue;
+        const show = SHOW[flight.kind];
+        if (flight.held || left > show) continue;
         const { x, y } = layout.pads[flight.to].board;
         const good = Math.abs(left) <= SWING.reach;
         const best = Math.abs(left) <= SWING.sharp;
         const size = TARGET + Math.max(-14, left * SHRINK);
-        ctx.globalAlpha = clamp((APPEAR - left) / 220, 0, 1) * (players[flight.to].isBot ? 0.4 : 1);
+        ctx.globalAlpha = clamp((show - left) / 220, 0, 1) * (players[flight.to].isBot ? 0.4 : 1);
         ctx.beginPath();
         ctx.arc(x, y, TARGET * layout.unit, 0, TAU);
         ctx.strokeStyle = 'rgba(255,255,255,.9)';
@@ -301,8 +301,8 @@
         watch(i, dt);
         drawBoard(i);
       });
-      drawAims();
       drawRings();
+      drawAims();
       for (const flight of flights.values()) drawFlight(flight);
       run(false);
       ctx.globalAlpha = 1;

@@ -151,8 +151,8 @@ test('だれかが決めた回数ぬられたら終わり。ぬられた数、�
   assert.deepEqual(rules.ranking(game).map((r) => [r.player, r.rank]), [[0, 1], [3, 1], [2, 3], [1, 4], [4, 5]], 'ぜんぶ同じなら、同じ順位');
 });
 
-/** CPU だけで、最後まで遊ぶ */
-function playOut(game, level, rng, afterRally = () => game) {
+/** CPU だけで、最後まで遊ぶ。power は、0番の人の打ち方 */
+function playOut(game, level, rng, afterRally = () => game, power = null) {
   const rivals = game.ink.map(() => bot.createRival(level, rng));
   let now = 0;
   while (!rules.isOver(game)) {
@@ -169,7 +169,7 @@ function playOut(game, level, rng, afterRally = () => game) {
         rules.fall(game, shuttle, error < 0 ? 'early' : 'late');
         break;
       }
-      const { extra } = rules.strike(game, shuttle, { to: bot.chooseTarget(game, me, rivals[me], rng, shuttle.from), power: bot.choosePower(rivals[me], rng), error }, now, rng);
+      const { extra } = rules.strike(game, shuttle, { to: bot.chooseTarget(game, me, rivals[me], rng, shuttle.from), power: (me === 0 && power) || bot.choosePower(rivals[me], rng), error }, now, rng);
       plan(shuttle);
       if (extra) plan(extra);
     }
@@ -207,6 +207,19 @@ test('CPU は、強さの順によくつづく', () => {
   };
   const [easy, normal, hard] = ['easy', 'normal', 'hard'].map(mean);
   assert.ok(easy + 3 < normal && normal + 3 < hard, `${[easy, normal, hard].map((v) => v.toFixed(1))}`);
+});
+
+test('強く・ふつう・そっとの、どれか1つだけが勝ちすぎたり、役に立たなかったりしない', () => {
+  for (const power of ['hard', 'plain', 'soft']) {
+    const rng = seeded(21);
+    const games = 1200;
+    let wins = 0;
+    for (let n = 0; n < games; n++) {
+      const top = rules.ranking(playOut(rules.createGame({ players: 4, limit: 3, server: n % 4 }), 'normal', rng, undefined, power)).filter((r) => r.rank === 1);
+      if (top.some((r) => r.player === 0)) wins += 1 / top.length;
+    }
+    assert.ok(wins / games > 0.18 && wins / games < 0.32, `${power}：${((100 * wins) / games).toFixed(1)}%`);
+  }
 });
 
 test('つよい CPU は、自分が負けて終わる相手には、あまり打たない', () => {
