@@ -2,6 +2,8 @@
 
 タブレット1台をみんなで囲んで遊ぶ、ミニゲーム集です。アプリのインストールも登録もいりません。最初の画面で遊ぶゲームを選び、自分の前の座布団をタッチして席につけば始められます。
 
+**遊ぶ → https://atsushi-green.github.io/board-games/**
+
 | ゲーム | 人数 | 時間 | 内容 |
 |---|---|---|---|
 | よくばりダイバー | 2〜6人 | 約7分 | 海にもぐって宝を集め、怪物に襲われる前に引き返す |
@@ -97,21 +99,19 @@
 
 `npm start` には Node.js 18 以上が必要です。追加でインストールするものはありません。
 
-## 公開する（GitHub Pages）
+## 公開（GitHub Pages）
 
-ビルドは不要で、ファイルを置くだけで動きます。
+https://atsushi-green.github.io/board-games/ で公開しています。URL を知っていれば、だれでも登録なしで遊べます。
 
-1. リポジトリを公開にします（無料プランの GitHub Pages は、公開リポジトリだけが対象です）。
-2. GitHub の Settings → Pages で「Deploy from a branch」「main」「/(root)」を選びます。
-
-コマンドで済ませるなら、このフォルダで次の2つを実行します。
+- **更新する**：`main` に `git push` すると、1〜2分で公開版に反映されます。ビルドは不要です。
+- **公開をやめる**：このフォルダで次の2つを実行します（サイトを止めて、リポジトリを非公開に戻します）。
 
 ```sh
-gh repo edit --visibility public --accept-visibility-change-consequences
-gh api -X POST 'repos/{owner}/{repo}/pages' -f 'source[branch]=main' -f 'source[path]=/'
+gh api -X DELETE 'repos/{owner}/{repo}/pages'
+gh repo edit --visibility private --accept-visibility-change-consequences
 ```
 
-1〜2分で `https://<ユーザー名>.github.io/board-games/` に公開されます。以後は `git push` するだけで更新されます。
+別のリポジトリに置くときは、リポジトリを公開にして（無料プランの GitHub Pages は、公開リポジトリだけが対象です）、Settings → Pages で「Deploy from a branch」「main」「/(root)」を選びます。
 
 ## タブレットの準備
 
